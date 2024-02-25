@@ -3053,6 +3053,8 @@ static void check_variables(bool startup)
 			current_palette = 12;
 		else if (!strcmp(var.value, PAL_ROYAL_TEA))
 			current_palette = 13;
+		else if (!strcmp(var.value, PAL_MUGICHA))
+			current_palette = 14;
 
 <<<<<<< HEAD
    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
