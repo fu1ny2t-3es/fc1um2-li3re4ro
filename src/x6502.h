@@ -91,7 +91,7 @@ int32_t X6502_ScanlinesAhead(int32_t dots, int32_t steps);
 extern void (*MapIRQHook)(int a);
 >>>>>>> 1e48a834 (Update libretro.c)
 
-#define NTSC_CPU (dendy ? 1773447.467 : 1789772.7272727272727272)
+#define NTSC_CPU (isDendy ? 1773447.467 : 1789772.7272727272727272)
 #define PAL_CPU  1662607.125
 
 #define FCEU_IQEXT      0x001
