@@ -192,10 +192,18 @@ void (*PPU_hook)(uint32 A);
 >>>>>>> f6efdc94 (Update Makefile.libretro)
 >>>>>>> 3298ea99 (Update Makefile.libretro)
 
+<<<<<<< HEAD
 uint8_t vtoggle = 0;
 uint8_t XOffset = 0;
 
 uint32_t TempAddr = 0, RefreshAddr = 0;
+=======
+static uint8 vtoggle = 0;
+static uint8 XOffset = 0;
+
+static uint32 TempAddr = 0;
+uint32 RefreshAddr = 0;
+>>>>>>> 6d21fb01 ((PPU) Turn some variables static)
 
 static int maxsprites = 8;
 
