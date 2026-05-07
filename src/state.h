@@ -44,6 +44,8 @@ size_t FCEUSS_Max_Size(void);
 
 #define FCEU_VERSION_NUMERIC ((FCEU_VERSION_MAJOR * 10000) + (FCEU_VERSION_MINOR * 100) + (FCEU_VERSION_PATCH))
 
+#define FCEUSTATE_RLSB      0x80000000
+
 void FCEUSS_Load_Mem(void);
 void FCEUSS_Save_Mem(void);
 >>>>>>> 8fc76242 (Update Makefile.libretro)
@@ -87,6 +89,7 @@ void AddExState(void *v, uint32_t s, int type, char *desc);
  * are static and outlive the game that set them. */
 void FCEUSS_ClearRegs(const SFORMAT *regs);
 
+<<<<<<< HEAD
 /* SFORMAT 's' field encoding:
  *   bit 31     (0x80000000): FCEUSTATE_RLSB - byte-swap on save/load when
  *                            the host endianness differs from on-disk LE.
@@ -128,4 +131,6 @@ void FCEUSS_ClearRegs(const SFORMAT *regs);
 
 void FCEU_DrawSaveStates(uint8_t *XBuf);
 
+=======
+>>>>>>> c9e2a41f (Remove FCEU_DrawSaveStates)
 #endif
