@@ -192,10 +192,18 @@ void (*PPU_hook)(uint32 A);
 >>>>>>> d5085b8d (Update libretro_core_options.h)
 >>>>>>> f2dea7c9 (Update libretro_core_options.h)
 
+<<<<<<< HEAD
 uint8_t vtoggle = 0;
 uint8_t XOffset = 0;
 
 uint32_t TempAddr = 0, RefreshAddr = 0;
+=======
+static uint8 vtoggle = 0;
+static uint8 XOffset = 0;
+
+static uint32 TempAddr = 0;
+uint32 RefreshAddr = 0;
+>>>>>>> 18645498 ((PPU) Turn some variables static)
 
 static int maxsprites = 8;
 
