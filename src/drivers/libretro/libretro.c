@@ -3653,7 +3653,11 @@ void retro_cheat_set(unsigned index, bool enabled, const char *code)
       if ((codepart_len == 7) && (codepart[4]==':'))
       {
          /* raw code in xxxx:xx format */
+<<<<<<< HEAD
          log_cb.log(RETRO_LOG_DEBUG, "Cheat code added: '%s' (Raw)\n", codepart);
+=======
+         codepart[4] = '\0';
+>>>>>>> f98fd4b5 (Update libretro_core_options.h)
          a = strtoul(codepart, NULL, 16);
          v = strtoul(codepart + 5, NULL, 16);
          c = -1;
@@ -3665,7 +3669,12 @@ void retro_cheat_set(unsigned index, bool enabled, const char *code)
       else if ((codepart_len == 10) && (codepart[4] == '?') && (codepart[7] == ':'))
       {
          /* raw code in xxxx?xx:xx */
+<<<<<<< HEAD
          log_cb.log(RETRO_LOG_DEBUG, "Cheat code added: '%s' (Raw)\n", codepart);
+=======
+         codepart[4] = '\0';
+         codepart[7] = '\0';
+>>>>>>> f98fd4b5 (Update libretro_core_options.h)
          a = strtoul(codepart, NULL, 16);
          v = strtoul(codepart + 8, NULL, 16);
          c = strtoul(codepart + 5, NULL, 16);
@@ -3676,13 +3685,21 @@ void retro_cheat_set(unsigned index, bool enabled, const char *code)
       }
       else if ((codepart_len < sizeof(codepart)) && GGisvalid(codepart) && FCEUI_DecodeGG(codepart, &a, &v, &c))
       {
+<<<<<<< HEAD
          FCEUI_AddCheat("N/A", a, v, c, type);
          log_cb.log(RETRO_LOG_DEBUG, "Cheat code added: '%s' (GG)\n", codepart);
+=======
+         FCEUI_AddCheat(name, a, v, c, type);
+>>>>>>> f98fd4b5 (Update libretro_core_options.h)
       }
       else if ((codepart_len < sizeof(codepart)) && FCEUI_DecodePAR(codepart, &a, &v, &c, &type))
       {
+<<<<<<< HEAD
          FCEUI_AddCheat("N/A", a, v, c, type);
          log_cb.log(RETRO_LOG_DEBUG, "Cheat code added: '%s' (PAR)\n", codepart);
+=======
+         FCEUI_AddCheat(name, a, v, c, type);
+>>>>>>> f98fd4b5 (Update libretro_core_options.h)
       }
       else
          log_cb.log(RETRO_LOG_DEBUG, "Invalid or unknown code: '%s'\n", codepart);
@@ -4283,6 +4300,7 @@ bool retro_load_game(const struct retro_game_info *info)
 #endif
 
    if (!GameInfo)
+<<<<<<< HEAD
    {
 #ifdef HAVE_HDPACK
       HDNes_Unload();
@@ -4304,8 +4322,9 @@ bool retro_load_game(const struct retro_game_info *info)
        * will report that content loading has failed */
       FCEUD_DispMessage(RETRO_LOG_ERROR, 3000, "ROM loading failed...");
 #endif
+=======
+>>>>>>> f980f24e (Remove some DEBUG ifdefs)
       return false;
-   }
 
    /* Piggyback the libretro-side turbo toggle phase into the core's
     * savestate (#75).  FCEUI_LoadGame just finished populating SFMDATA[]
