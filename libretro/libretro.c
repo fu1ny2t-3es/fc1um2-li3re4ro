@@ -3531,7 +3531,6 @@ static void retro_run_blit(uint8_t *gfx)
 
 void retro_run(void)
 {
-   uint8_t *gfx;
    int32_t ssize = 0;
    bool updated  = false;
 
@@ -3539,8 +3538,9 @@ void retro_run(void)
       check_variables(false);
 
    FCEUD_UpdateInput();
-   FCEUI_Emulate(&gfx, &sound, &ssize, 0);
+   ssize = FCEUI_Emulate();
 
+<<<<<<< HEAD
 #ifdef HAVE_HDPACK
    if (hdnes_active)
       HDNes_FrameEnd();
@@ -3554,6 +3554,12 @@ void retro_run(void)
       HDNes_MixAudio(sound, (size_t)ssize, sndsamplerate);
 #endif
    audio_batch_cb((const int16_t*)sound, ssize);
+=======
+   retro_run_blit(XBuf);
+
+   stereo_filter_apply(WaveFinal, ssize);
+   audio_batch_cb((const int16_t*)WaveFinal, ssize);
+>>>>>>> 4fe85b97 (Update ppu.c)
 }
 
 size_t retro_serialize_size(void)
@@ -3655,7 +3661,11 @@ void retro_cheat_set(unsigned index, bool enabled, const char *code)
    uint8_t  v;
    int      c;
 
+<<<<<<< HEAD
    if (code == NULL || !enabled)
+=======
+   if (!code)
+>>>>>>> 1028d104 (Update ppu.c)
       return;
 
    /* One string may join any number of codes. */
