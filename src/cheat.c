@@ -172,12 +172,17 @@ static void RebuildSubCheats(void) {
 	}
 }
 
+<<<<<<< HEAD
 /* Before the handlers are all set anew, at power. */
 void FCEU_SuspendCheats(void) {
 	numsubcheats = 0;
 }
 
 void FCEU_PowerCheats(void) {
+=======
+void FCEU_PowerCheats(void) {
+	numsubcheats = 0;	/* Quick hack to prevent setting of ancient read addresses. */
+>>>>>>> b7c39de9 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
 	RebuildSubCheats();
 }
 
