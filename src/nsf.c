@@ -345,6 +345,12 @@ int NSFLoad(FCEUFILE *fp) {
 	else if (NSFHeader.VideoSystem == 1)
 		GameInfo->vidsys = GIV_PAL;
 
+<<<<<<< HEAD
+=======
+	GameInterface = NSFGI;
+
+#if 0
+>>>>>>> f370d411 (Update libretro_core_options.h)
 	FCEU_printf("NSF Loaded.  File information:\n\n");
 	FCEU_printf(" Name:       %s\n Artist:     %s\n Copyright:  %s\n\n", NSFHeader.SongName, NSFHeader.Artist, NSFHeader.Copyright);
 	if (NSFHeader.SoundChip) {
@@ -362,7 +368,9 @@ int NSFLoad(FCEUFILE *fp) {
 	FCEU_printf(" Load address:  $%04x\n Init address:  $%04x\n Play address:  $%04x\n", LoadAddr, InitAddr, PlayAddr);
 	FCEU_printf(" %s\n", (NSFHeader.VideoSystem & 1) ? "PAL" : "NTSC");
 	FCEU_printf(" Starting song:  %d / %d\n\n", NSFHeader.StartingSong, NSFHeader.TotalSongs);
+#endif
 
+<<<<<<< HEAD
 	if (NSFHeader.SoundChip & 4)
 		ExWRAM = FCEU_gmalloc(32768 + 8192);
 	else
@@ -371,6 +379,7 @@ int NSFLoad(FCEUFILE *fp) {
 		free(NSFDATA);
 		NSFDATA = 0;
 		return 0;
+<<<<<<< HEAD
 	}
 
 	GameInterface = NSFGI;
@@ -381,6 +390,13 @@ int NSFLoad(FCEUFILE *fp) {
 	AddExState(ExWRAM, (NSFHeader.SoundChip & 4) ? 32768 + 8192 : 8192, 0, "WRAM");
 	if (NSFHeader.SoundChip & 4)
 		FDSSoundStateAdd();
+=======
+=======
+	/* ExWRAM default size is 8192. FDS format adds additional 32K for RAM.
+	 * For simplicity for savestates and runahead, lets just use the maximum size here. */
+	ExWRAM = (uint8 *)FCEU_gmalloc(32768 + 8192);
+>>>>>>> c3ccd4cf (Update libretro_core_options.h)
+>>>>>>> f370d411 (Update libretro_core_options.h)
 	return 1;
 }
 
@@ -393,8 +409,8 @@ static uint8 NSFVectorRead(uint32 A) {
 			doreset = 0; return(0x38);
 		}
 		return(X.DB);
-	} else
-		return(CartBR(A));
+	}
+	return(CartBR(A));
 }
 
 void NSF_init(void) {

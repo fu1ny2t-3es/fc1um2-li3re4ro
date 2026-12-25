@@ -65,8 +65,17 @@ int FCEU_InitVirtualVideo(void)
       return 0;
    }
 
+<<<<<<< HEAD
    memset(XBuf, 128, 256 * (256 + 8));
    memset(XDBuf, 0, 256 * (256 + 8));
+=======
+   memset(XBuf, 128, 256 * (256 + extrascanlines + 8));
+<<<<<<< HEAD
+   memset(XDBuf, 0, 256 * (256 + extrascanlines + 8));
+=======
+   memset(XDBuf, 0,  256 * (256 + extrascanlines + 8));
+>>>>>>> 6059df2 (More backports for PPU and video)
+>>>>>>> f370d411 (Update libretro_core_options.h)
    return 1;
 }
 
