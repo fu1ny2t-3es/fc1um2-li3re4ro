@@ -38,11 +38,19 @@ static uint8_t FP_FASTAPASS(2) MJ_Read(int w, uint8_t ret) {
 static uint8 MJ_Read(int w, uint8 ret) {
 >>>>>>> 09aa6a76 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
 	if (w) {
+/*  ret|=(MRet&1)<<1; */
 		ret |= ((MRet & 0x80) >> 6) & 2;
+<<<<<<< HEAD
 <<<<<<< HEAD
 /*  MRet>>=1; */
 =======
 >>>>>>> 09aa6a76 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
+=======
+/*  MRet>>=1; */
+  #ifdef FCEUDEF_DEBUGGER
+		if (!fceuindbg)
+  #endif
+>>>>>>> 8bf4e730 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
 		MRet <<= 1;
 	}
 	return(ret);
@@ -71,12 +79,18 @@ static void MJ_Write(uint8 v) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 static void FP_FASTAPASS(2) MJ_Update(void *data, int arg) {
 	MReal = *(uint32_t*)data;
 }
 =======
 static void MJ_Update(void *data, int arg) { MReal = *(uint32*)data; }
 >>>>>>> 09aa6a76 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
+=======
+static void MJ_Update(void *data, int arg) {
+	MReal = *(uint32*)data;
+}
+>>>>>>> 8bf4e730 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
 
 static INPUTCFC Mahjong = { MJ_Read, MJ_Write, 0, MJ_Update, 0, 0 };
 
