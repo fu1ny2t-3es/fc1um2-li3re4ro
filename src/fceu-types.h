@@ -24,6 +24,7 @@
 
 #include <stdint.h>
 <<<<<<< HEAD
+<<<<<<< HEAD
 
 /* The host's byte order, for a build that does not give it. Compilers
  * too old for __BYTE_ORDER__ have __BIG_ENDIAN__ on such a host. */
@@ -51,30 +52,35 @@
 						 */
 #endif
 =======
+=======
+#include <retro_inline.h>
+
+>>>>>>> 5926d713 (Update libretro.c)
 typedef int8_t int8;
 typedef int16_t int16;
 typedef int32_t int32;
-typedef int64_t int64;
 
 typedef uint8_t uint8;
 typedef uint16_t uint16;
 typedef uint32_t uint32;
+<<<<<<< HEAD
 typedef uint64_t uint64;
 >>>>>>> 5146f8ad (Add new FCEU_gmalloc and cleanup fceu-types.h)
+=======
+>>>>>>> 5926d713 (Update libretro.c)
 
-#ifndef INLINE
-
-#if defined(_MSC_VER)
-#define INLINE __forceinline
-#elif defined(__GNUC__)
-#define INLINE __inline__
-#elif defined(_MWERKS_)
-#define INLINE inline
+#ifdef __GNUC__
+typedef unsigned long long uint64;
+typedef long long int64;
+#elif MSVC | _MSC_VER
+typedef __int64 int64;
+typedef unsigned __int64 uint64;
 #else
-#define INLINE
-#endif
+typedef unsigned long long uint64;
+typedef long long int64;
 #endif
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 #ifndef NOINLINE
 #if defined(_MSC_VER) && _MSC_VER >= 1300
@@ -89,6 +95,9 @@ typedef uint64_t uint64;
 =======
 <<<<<<< HEAD
 >>>>>>> 9fad9479 (Update libretro.c)
+=======
+<<<<<<< HEAD
+>>>>>>> 39805e14 (Update libretro.c)
 #ifdef __GNUC__
 	#ifdef C80x86
 		#define FASTAPASS(x) __attribute__((regparm(x)))
@@ -111,5 +120,28 @@ typedef uint8_t (FP_FASTAPASS(1) *readfunc)(uint32_t A);
 typedef void (*writefunc)(uint32 A, uint8 V);
 typedef uint8 (*readfunc)(uint32 A);
 >>>>>>> b8aebecd (Update libretro.c)
+=======
+#define FCEU_UNUSED(x)    (void)(x)
+#define FCEU_MAYBE_UNUSED __attribute__((unused))
+
+#if !defined(FALSE)
+#define FALSE 0
+#endif
+
+#if !defined(TRUE)
+#define TRUE 1
+#endif
+
+#ifndef MAX
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+#endif
+
+#ifndef MIN
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#endif
+
+typedef void (*writefunc)(uint16 A, uint8 V);
+typedef uint8 (*readfunc)(uint16 A);
+>>>>>>> 5926d713 (Update libretro.c)
 
 #endif
