@@ -27,7 +27,24 @@
 #include "sound.h"
 #include "cart.h"
 
+<<<<<<< HEAD
 X6502 X;
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+uint8_t encryptOpcodes = 0;
+uint8_t encryptOpcodesConfig = 0;
+=======
+<<<<<<< HEAD
+uint8_t encryptOpcodes =0;
+=======
+uint8 encryptOpcodes =0;
+=======
+X6502 cpu;
+>>>>>>> e45e7da (Update libretro.c)
+>>>>>>> cf1c387c (Update libretro.c)
+>>>>>>> c8c3577b (Update libretro.c)
+>>>>>>> b7844d2d (Update libretro.c)
 
 <<<<<<< HEAD
 uint32_t timestamp;
@@ -68,7 +85,10 @@ void (*MapIRQHook)(int a);
 >>>>>>> 9fad9479 (Update libretro.c)
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
+=======
+>>>>>>> 231e3763 (Update libretro.c)
 <<<<<<< HEAD
 #define _PC        X.PC
 #define _A         X.A
@@ -95,6 +115,20 @@ void (*MapIRQHook)(int a);
 #define CPU_IRQlow    X.IRQlow
 #define CPU_jammed    X.jammed
 >>>>>>> 4dc02e88 (Update libretro.c)
+=======
+#define CPU_PC     cpu.PC
+#define CPU_A      cpu.A
+#define CPU_X      cpu.X
+#define CPU_Y      cpu.Y
+#define CPU_S      cpu.S
+#define CPU_P      cpu.P
+#define CPU_PI     cpu.mooPI
+#define CPU_DB        cpu.DB
+#define CPU_count     cpu.count
+#define CPU_tcount    cpu.tcount
+#define CPU_IRQlow    cpu.IRQlow
+#define CPU_jammed    cpu.jammed
+>>>>>>> b7844d2d (Update libretro.c)
 
 <<<<<<< HEAD
 =======
@@ -276,7 +310,7 @@ void FASTAPASS(2) X6502_DMW(uint32_t A, uint8_t V) {
 uint8 X6502_DMR(uint32 A) {
 >>>>>>> b8aebecd (Update libretro.c)
 	ADDCYC(1);
-	return(X.DB = ARead[A](A));
+	return(cpu.DB = ARead[A](A));
 }
 
 <<<<<<< HEAD
@@ -971,8 +1005,21 @@ void X6502_Reset(void) {
 }
 
 void X6502_Init(void) {
+<<<<<<< HEAD
 	memset((void*)&X, 0, sizeof(X));
 	X6502_HandlersChanged(0, 0xFFFF);
+=======
+	int x;
+
+	memset((void*)&cpu, 0, sizeof(cpu));
+	for (x = 0; x < 256; x++)
+		if (!x)
+			ZNTable[x] = Z_FLAG;
+		else if (x & 0x80)
+			ZNTable[x] = N_FLAG;
+		else
+			ZNTable[x] = 0;
+>>>>>>> 231e3763 (Update libretro.c)
 }
 
 void X6502_Power(void) {
@@ -1332,9 +1379,13 @@ void X6502_Run(int32 cycles)
 			CPU_IRQlow &= ~(FCEU_IQTEMP);
 			if (CPU_count <= 0) {
 				CPU_PI = CPU_P;
+<<<<<<< HEAD
 >>>>>>> 4dc02e88 (Update libretro.c)
 				X.PC = pbackus;
 				x6502_hook_ts = hook_ts;
+=======
+				cpu.PC = pbackus;
+>>>>>>> b7844d2d (Update libretro.c)
 				return;
 			}	/* Should increase accuracy without a
 				 * major speed hit.
@@ -1468,6 +1519,7 @@ void X6502_Run(int32 cycles)
 		if (MapIRQHook) MapIRQHook(temp);
 		if (!overclocked)
 			FCEU_SoundCPUHook(temp);
+<<<<<<< HEAD
 		X.PC = pbackus;
 <<<<<<< HEAD
 		_PC++;
@@ -1486,6 +1538,9 @@ void X6502_Run(int32 cycles)
 =======
 		if (encryptOpcodes ==67) b1 =b1 &0x3F | b1 >>1 &0x40 | b1 <<1 &0x80;
 =======
+=======
+		cpu.PC = pbackus;
+>>>>>>> e45e7da (Update libretro.c)
 		CPU_PC++;
 >>>>>>> 8be76d9 (Backport macro changes to X6502.c)
 >>>>>>> 5e91d2f (Update libretro.c)
@@ -1516,7 +1571,7 @@ void X6502_Run(int32 cycles)
 	x6502_hook_ts = hook_ts;
 =======
 	#undef CPU_PC
-	#define CPU_PC X.PC
+	#define CPU_PC cpu.PC
 	CPU_PC = pbackus;
 >>>>>>> 4dc02e88 (Update libretro.c)
 	#undef RdRAM

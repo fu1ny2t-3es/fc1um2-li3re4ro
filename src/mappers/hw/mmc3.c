@@ -527,7 +527,7 @@ static void M45CW(uint32_t A, uint8_t V) {
 }
 
 static uint8 M45ReadOB(uint32 A) {
-	return X.DB;
+	return cpu.DB;
 }
 
 static void M45PW(uint32_t A, uint8_t V) {
@@ -589,8 +589,8 @@ static uint8 M45Read(uint32 A) {
 >>>>>>> b8aebecd (Update libretro.c)
 >>>>>>> cb924110 (Update libretro.c)
 	if (A & (addr | (addr - 1)))
-		return X.DB | 1;
-	return X.DB;
+		return cpu.DB | 1;
+	return cpu.DB;
 }
 
 static void M45Reset(void) {
