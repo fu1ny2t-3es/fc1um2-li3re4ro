@@ -66,6 +66,7 @@ static void BMCT2271PW(uint32_t A, uint8_t V) {
 	}
 }
 
+<<<<<<< HEAD
 /* In all but the first mode one register's bank covers the others'. */
 static void BMCT2271Restore(int version) {
 	uint8_t l = last;
@@ -75,14 +76,22 @@ static void BMCT2271Restore(int version) {
 }
 
 static DECLFW(BMCT2271LoWrite) {
+=======
+static void BMCT2271LoWrite(uint32 A, uint8 V) {
+>>>>>>> 8b8742b5 (Update libretro_core_options.h)
 	if (!(EXPREGS[0] & 0x80))
 		EXPREGS[0] = A & 0xFF;
 	FixMMC3PRG(MMC3_cmd);
 	FixMMC3CHR(MMC3_cmd);
 }
 
+<<<<<<< HEAD
 static DECLFR(BMCT2271HiRead) {
 	uint32_t av = A;
+=======
+static uint8 BMCT2271HiRead(uint32 A) {
+	uint32 av = A;
+>>>>>>> 3cd7a223 (Update libretro_core_options.h)
 	if (EXPREGS[0] & 0x40) av = (av & 0xFFF0) | reset_flag;
 	return CartBR(av);
 }

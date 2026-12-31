@@ -21,7 +21,12 @@
 #include <string.h>
 #include "share.h"
 
+<<<<<<< HEAD
 static uint8_t seq, ptr, bit, cnt, have;
+=======
+<<<<<<< HEAD
+static int seq, ptr, bit, cnt, have;
+>>>>>>> 8b8742b5 (Update libretro_core_options.h)
 static uint8_t bdata[20];
 
 
@@ -36,6 +41,14 @@ SFORMAT FCEU_BarcodeWorldState[] = {
 };
 
 static uint8_t FP_FASTAPASS(2) Read(int w, uint8_t ret) {
+=======
+static int seq, ptr, have;
+static uint8 bdata[20];
+
+static uint8 BWorld_Read(int w, uint8 ret) {
+	static int cnt;
+	static int bit;
+>>>>>>> 3cd7a223 (Update libretro_core_options.h)
 	if (w && have) {
 		switch (seq) {
 		case 0: seq++; ptr = 0; ret |= 0x4; break;
@@ -53,6 +66,7 @@ static uint8_t FP_FASTAPASS(2) Read(int w, uint8_t ret) {
 	return(ret);
 }
 
+<<<<<<< HEAD
 static void FP_FASTAPASS(1) Write(uint8_t V) {
 }
 
@@ -61,6 +75,13 @@ static void FP_FASTAPASS(2) Update(void *data, int arg) {
 		size_t i;
 		const uint8_t *src = (uint8_t*)data + 1;
 		*(uint8_t*)data = 0;
+=======
+static void BWorld_Write(uint8 V) { }
+
+static void BWorld_Update(void *data, int arg) {
+	if (*(uint8*)data) {
+		*(uint8*)data = 0;
+>>>>>>> 3cd7a223 (Update libretro_core_options.h)
 		seq = ptr = 0;
 		have = 1;
 		/* bdata is 20 bytes total; bytes 13..19 are filled by the
@@ -75,10 +96,15 @@ static void FP_FASTAPASS(2) Update(void *data, int arg) {
 	}
 }
 
+<<<<<<< HEAD
 static INPUTCFC BarcodeWorld = { Read, Write, 0, Update, 0, 0 };
 
 INPUTCFC *FCEU_InitBarcodeWorld(void) {
 	seq = ptr = bit = cnt = have = 0;
 	return(&BarcodeWorld);
 }
+=======
+static INPUTCFC BarcodeWorld = { BWorld_Read, BWorld_Write, 0, BWorld_Update, 0, 0 };
+>>>>>>> 8b8742b5 (Update libretro_core_options.h)
 
+INPUTCFC *FCEU_InitBarcodeWorld(void) { return(&BarcodeWorld); }

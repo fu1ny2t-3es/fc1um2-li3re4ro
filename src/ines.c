@@ -48,27 +48,48 @@
 
 extern SFORMAT FCEUVSUNI_STATEINFO[];
 
+<<<<<<< HEAD
 uint8_t *trainerpoo       = NULL;
 uint8_t *ROM              = NULL;
 uint8_t *VROM             = NULL;
 uint8_t *ExtraNTARAM      = NULL;
 uint8_t *MiscROM          = NULL;
+=======
+<<<<<<< HEAD
+uint8 *trainerpoo       = NULL;
+uint8 *ROM              = NULL;
+uint8 *VROM             = NULL;
+uint8 *ExtraNTARAM      = NULL;
+uint8 *MiscROM          = NULL;
+>>>>>>> 3cd7a223 (Update libretro_core_options.h)
 iNES_HEADER head        = {0};
+=======
+static uint8 *trainerpoo  = NULL;
+uint8 *ROM                = NULL;
+uint8 *VROM               = NULL;
+static uint8 *ExtraNTARAM = NULL;
+iNES_HEADER head          = {0};
+>>>>>>> 0551ccd (Update libretro_core_options.h)
 
-CartInfo iNESCart       = {0};
+CartInfo iNESCart         = {0};
 
+<<<<<<< HEAD
 uint32_t ROM_size         = 0;
 uint32_t VROM_size        = 0;
+=======
+uint32 ROM_size           = 0;
+uint32 VROM_size          = 0;
+>>>>>>> 3cd7a223 (Update libretro_core_options.h)
 
-static int CHRRAMSize   = -1;
+static int CHRRAMSize     = -1;
 
 static int iNES_Init(int num);
 
-static DECLFR(TrainerRead) {
+static uint8 TrainerRead(uint32 A) {
 	return(trainerpoo[A & 0x1FF]);
 }
 
-static void iNES_ExecPower() {
+static void iNES_ExecPower(void) {
 	if (iNESCart.Power)
 		iNESCart.Power();
 
@@ -84,6 +105,7 @@ static void iNES_ExecPower() {
 	}
 }
 
+<<<<<<< HEAD
 static void iNES_Free(void) {
 	if (ROM) {
 		free(ROM);
@@ -105,6 +127,31 @@ static void iNES_Free(void) {
 		free(MiscROM);
 		MiscROM = NULL;
 	}
+=======
+static void Cleanup(void) {
+		if (ROM) {
+			free(ROM);
+			ROM = NULL;
+		}
+		if (VROM) {
+			free(VROM);
+			VROM = NULL;
+		}
+		if (trainerpoo) {
+			free(trainerpoo);
+			trainerpoo = NULL;
+		}
+		if (ExtraNTARAM) {
+			free(ExtraNTARAM);
+			ExtraNTARAM = NULL;
+		}
+<<<<<<< HEAD
+		if (MiscROM) {
+			free(MiscROM);
+			MiscROM = NULL;
+		}
+=======
+>>>>>>> 8b8742b5 (Update libretro_core_options.h)
 }
 
 static void iNESGI(int h) {
@@ -120,7 +167,12 @@ static void iNESGI(int h) {
 	case GI_CLOSE:
 		if (iNESCart.Close)
 			iNESCart.Close();
+<<<<<<< HEAD
 		iNES_Free();
+=======
+		Cleanup();
+>>>>>>> 0551ccd (Update libretro_core_options.h)
+>>>>>>> 8b8742b5 (Update libretro_core_options.h)
 		break;
 	}
 }
@@ -1284,6 +1336,7 @@ static int iNES_LoadFile(const char *name, FCEUFILE *fp)
    else if (romSize < filesize)
       FCEU_PrintError(" File contains %llu bytes of unused data\n", (unsigned long long)(filesize - romSize));
 
+<<<<<<< HEAD
    /* The boards count in banks of 16 KiB of PRG and 8 KiB of CHR. */
    rom_chip      = uppow2(iNESCart.PRGRomSize);
    rom_size_pow2 = rom_chip < 0x4000 ? 0x4000 : rom_chip;
@@ -1291,6 +1344,23 @@ static int iNES_LoadFile(const char *name, FCEUFILE *fp)
    if ((ROM = FCEU_ReadChip(fp, iNESCart.PRGRomSize, rom_size_pow2, &got)) == NULL)
       return 0;
    if (got != (uint32_t)iNESCart.PRGRomSize)
+=======
+   rom_size_pow2 = uppow2(iNESCart.PRGRomSize);
+<<<<<<< HEAD
+
+   if ((ROM = (uint8_t*)FCEU_malloc(rom_size_pow2)) == NULL)
+=======
+   
+   if ((ROM = (uint8*)FCEU_malloc(rom_size_pow2)) == NULL)
+   {
+      Cleanup();
+>>>>>>> 3cd7a223 (Update libretro_core_options.h)
+      return 0;
+   }
+
+   memset(ROM, 0xFF, rom_size_pow2);
+   if (FCEU_fread(ROM, 1, iNESCart.PRGRomSize, fp) != (size_t)iNESCart.PRGRomSize)
+>>>>>>> 8b8742b5 (Update libretro_core_options.h)
       FCEU_PrintError(" PRG ROM block truncated; remaining bytes left as 0xFF (open bus).\n");
    RepeatChip(ROM, iNESCart.PRGRomSize, rom_size_pow2);
 
@@ -1298,7 +1368,13 @@ static int iNES_LoadFile(const char *name, FCEUFILE *fp)
       rom_chip       = uppow2(iNESCart.CHRRomSize);
       vrom_size_pow2 = rom_chip < 0x2000 ? 0x2000 : rom_chip;
 
+<<<<<<< HEAD
       if ((VROM = FCEU_ReadChip(fp, iNESCart.CHRRomSize, vrom_size_pow2, &got)) == NULL)
+=======
+      if ((VROM = (uint8_t*)FCEU_malloc(vrom_size_pow2)) == NULL)
+      {
+         Cleanup();
+>>>>>>> 8b8742b5 (Update libretro_core_options.h)
          return 0;
       if (got != (uint32_t)iNESCart.CHRRomSize)
          FCEU_PrintError(" CHR ROM block truncated; remaining bytes left as 0xFF.\n");
@@ -1452,6 +1528,7 @@ static int iNES_LoadFile(const char *name, FCEUFILE *fp)
       FCEU_printf("\n");
       FCEU_PrintError(" iNES mapper #%d is not supported at all.\n",
             iNESCart.mapper);
+      Cleanup();
       return 0;
    }
    FCEU_CartFindSave(&iNESCart);
@@ -1538,9 +1615,17 @@ static int iNES_Init(int num) {
 					/* FCEU_printf(" CHR-RAM:  %3d KiB\n", CHRRAMSize / 1024); */
 				}
 			}
+<<<<<<< HEAD
 			/* The board or the VS System tables can also set four-screen. */
 			if (iNESCart.mirror == 2)
 				AddExState(ExtraNTARAM, 2048, 0, "EXNR");
+=======
+			if (head.ROM_type & 8)
+			{
+				if (ExtraNTARAM)
+					AddExState(ExtraNTARAM, 2048, 0, "EXNR");
+			}
+>>>>>>> 8b8742b5 (Update libretro_core_options.h)
 			tmp->init(&iNESCart);
 			return 1;
 		}

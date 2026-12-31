@@ -88,12 +88,24 @@ struct CHEATF *cheats = 0, *cheatsl = 0;
 #define CHEATC_EXCLUDED 0x4000
 #define CHEATC_NOSHOW   0xC000
 
+<<<<<<< HEAD
 static uint16_t *CheatComp = 0;
+<<<<<<< HEAD
 
 static DECLFR(SubCheatsRead) {
 	const CHEATF_SUBFAST *s = SubCheats;
 	const CHEATF_SUBFAST *end = SubCheats + numsubcheats;
 	int pv = -1;
+=======
+static int savecheats;
+=======
+static uint16 *CheatComp = 0;
+>>>>>>> 3cd7a223 (Update libretro_core_options.h)
+
+static uint8 SubCheatsRead(uint32 A) {
+	CHEATF_SUBFAST *s = SubCheats;
+	int x = numsubcheats;
+>>>>>>> 8b8742b5 (Update libretro_core_options.h)
 
 	/* Several codes may share an address, one for each bank's value. */
 	for (; s < end; s++) {
@@ -169,16 +181,19 @@ void FCEU_PowerCheats(void) {
 	RebuildSubCheats();
 }
 
+<<<<<<< HEAD
 static int AddCheatEntry(char *name, uint32_t addr, uint8_t val, int compare, int status, int type);
 static void CheatMemErr(void) {
 	FCEUD_PrintError("Error allocating memory for cheat data.");
 }
 
+=======
+>>>>>>> 3cd7a223 (Update libretro_core_options.h)
 /* This function doesn't allocate any memory for "name" */
 static int AddCheatEntry(char *name, uint32_t addr, uint8_t val, int compare, int status, int type) {
 	struct CHEATF *temp;
 	if (!(temp = (struct CHEATF*)malloc(sizeof(struct CHEATF)))) {
-		CheatMemErr();
+		FCEUD_PrintError("Error allocating memory for cheat data.");
 		return(0);
 	}
 	temp->name = name;
@@ -198,6 +213,24 @@ static int AddCheatEntry(char *name, uint32_t addr, uint8_t val, int compare, in
 	return(1);
 }
 
+<<<<<<< HEAD
+=======
+void FCEU_LoadGameCheats(void)
+{
+   numsubcheats = 0;
+   RebuildSubCheats();
+}
+
+void FCEU_FlushGameCheats(void) {
+	if (CheatComp)
+   {
+		free(CheatComp);
+		CheatComp = 0;
+	}
+	RebuildSubCheats();	/* Remove memory handlers. */
+}
+
+>>>>>>> 8b8742b5 (Update libretro_core_options.h)
 void FCEU_ResetCheats(void)
 {
 	if (CheatComp) {
@@ -227,7 +260,7 @@ int FCEUI_AddCheat(const char *name, uint32_t addr, uint8_t val, int compare, in
 	size_t n = strlen(name) + 1;
 	if (!(t = (char*)malloc(n)))
 	{
-		CheatMemErr();
+		FCEUD_PrintError("Error allocating memory for cheat data.");
 		return(0);
 	}
 	strlcpy(t, name, n);
@@ -239,6 +272,7 @@ int FCEUI_AddCheat(const char *name, uint32_t addr, uint8_t val, int compare, in
 	return(1);
 }
 
+<<<<<<< HEAD
 int FCEUI_DelCheat(uint32_t which) {
 	struct CHEATF *prev;
 	struct CHEATF *cur;
@@ -277,6 +311,8 @@ int FCEUI_DelCheat(uint32_t which) {
 	return(1);
 }
 
+=======
+>>>>>>> 3cd7a223 (Update libretro_core_options.h)
 void FCEU_ApplyPeriodicCheats(void) {
 	struct CHEATF *cur = cheats;
 	if (!cur) return;
@@ -295,6 +331,7 @@ void FCEU_ApplyPeriodicCheats(void) {
 	}
 }
 
+<<<<<<< HEAD
 
 void FCEUI_ListCheats(int (*callb)(char *name, uint32_t a, uint8_t v, int compare, int s, int type, void *data), void *data) {
 	struct CHEATF *next = cheats;
@@ -331,6 +368,8 @@ int FCEUI_GetCheat(uint32_t which, char **name, uint32_t *a, uint8_t *v, int *co
 	return(0);
 }
 
+=======
+>>>>>>> 3cd7a223 (Update libretro_core_options.h)
 static int GGtobin(char c) {
 	static char lets[16] = { 'A', 'P', 'Z', 'L', 'G', 'I', 'T', 'Y', 'E', 'O', 'X', 'U', 'K', 'S', 'V', 'N' };
 	int x;
@@ -406,19 +445,6 @@ int FCEUI_DecodePAR(const char *str, uint16_t *a, uint8_t *v, int *c, int *type)
 		return(0);
 
 	*c = -1;
-
-	/* 2020-08-31
-	 * Why is the top code set as default on non-debug runtime when
-	 * bottom code is what works for PAR?
-	 */
-	/* if (1) {
-		*a = (boo[3] << 8) | (boo[2] + 0x7F);
-		*v = 0;
-	} else {
-		*v = boo[3];
-		*a = boo[2] | (boo[1] << 8);
-	} */
-
 	*v = boo[3];
 	*a = boo[2] | (boo[1] << 8);
 
@@ -431,6 +457,7 @@ int FCEUI_DecodePAR(const char *str, uint16_t *a, uint8_t *v, int *c, int *type)
 		*type = 1;
 	return(1);
 }
+<<<<<<< HEAD
 
 /* name can be NULL if the name isn't going to be changed. */
 /* same goes for a, v, and s(except the values of each one must be <0) */
@@ -649,3 +676,5 @@ void FCEUI_CheatSearchEnd(int type, uint8_t v1, uint8_t v2) {
 	if (type > 4)
 		FCEUI_CheatSearchSetCurrentAsOriginal();
 }
+=======
+>>>>>>> 3cd7a223 (Update libretro_core_options.h)
