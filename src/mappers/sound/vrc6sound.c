@@ -23,6 +23,7 @@
 
 #include "mapinc.h"
 
+<<<<<<< HEAD
 static uint8_t is26;
 static uint8_t prg[2], chr[8], mirr;
 static uint8_t IRQLatch, IRQa, IRQd;
@@ -43,6 +44,8 @@ static SFORMAT StateRegs[] =
 	{ 0 }
 };
 
+=======
+>>>>>>> 7c500cfe (Split up more mappers)
 static void(*sfun[3]) (void);
 
 static uint8_t vpsg1[8];
@@ -79,6 +82,7 @@ static SFORMAT SStateRegs[] =
 };
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 static void Sync(void) {
 	uint8_t i;
 =======
@@ -100,6 +104,8 @@ static void VRC6Sync(void) {
 	}
 }
 
+=======
+>>>>>>> 7c500cfe (Split up more mappers)
 static void VRC6SW(uint32 A, uint8 V) {
 	A &= 0xF003;
 	if (A >= 0x9000 && A <= 0x9002) {
@@ -114,6 +120,7 @@ static void VRC6SW(uint32 A, uint8 V) {
 	}
 }
 
+<<<<<<< HEAD
 static void VRC6Write(uint32 A, uint8 V) {
 	if (is26)
 		A = (A & 0xFFFC) | ((A >> 1) & 1) | ((A << 1) & 2);
@@ -221,14 +228,21 @@ static void VRC6StateRestore(int version) {
 >>>>>>> cb924110 (Update libretro.c)
 }
 
+<<<<<<< HEAD
 /* VRC6 Sound. A square is as loud as one of the APU: those that were measured are
  * from 1.1 dB below to 0.2 dB above. */
+=======
+=======
+>>>>>>> 7d999986 (Update libretro.c)
+/* VRC6 Sound */
+>>>>>>> c8358d2a (Update libretro.c)
 
 static void DoSQV1(void);
 static void DoSQV2(void);
 static void DoSawV(void);
 
 static INLINE void DoSQV(int x) {
+<<<<<<< HEAD
 	int32_t V;
 	int32_t amp = GetExpOutput(SND_VRC6,
 		(((vpsg1[x << 2] & 15) << 8) * 5 / 8) >> 4);
@@ -236,6 +250,12 @@ static INLINE void DoSQV(int x) {
 
 	start = cvbc[x];
 	end = (SOUNDTS << 16) / soundtsinc;
+=======
+	int32 V;
+	int32 amp = (((vpsg1[x << 2] & 15) << 8) * 6 / 8) >> 4;
+	int32 start = cvbc[x];
+	int32 end = (SOUNDTS << 16) / soundtsinc;
+>>>>>>> 7c500cfe (Split up more mappers)
 	if (end <= start) return;
 	cvbc[x] = end;
 
@@ -274,10 +294,15 @@ static void DoSQV2(void) {
 
 static void DoSawV(void) {
 	int V;
+<<<<<<< HEAD
 	int32_t start, end;
 
 	start = cvbc[2];
 	end = (SOUNDTS << 16) / soundtsinc;
+=======
+	int32 start = cvbc[2];
+	int32 end = (SOUNDTS << 16) / soundtsinc;
+>>>>>>> 7c500cfe (Split up more mappers)
 	if (end <= start) return;
 	cvbc[2] = end;
 
@@ -420,6 +445,7 @@ static void VRC6_ESI(void) {
 
 /* VRC6 Sound */
 
+<<<<<<< HEAD
 void Mapper24_Init(CartInfo *info) {
 	is26 = 0;
 	info->Power = VRC6Power;
@@ -452,6 +478,8 @@ void Mapper26_Init(CartInfo *info) {
 	AddExState(&SStateRegs, ~0, 0, 0);
 }
 
+=======
+>>>>>>> 7c500cfe (Split up more mappers)
 void NSFVRC6_Init(void) {
 	memset(vpsg1, 0, sizeof(vpsg1));
 	memset(vpsg2, 0, sizeof(vpsg2));
