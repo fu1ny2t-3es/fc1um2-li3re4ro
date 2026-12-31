@@ -538,7 +538,7 @@ static uint8 NSF_read(uint32 A) {
 			}
 			return(CurrentSong - 1);
 		}
-	case 0x3FF3: return PAL;
+	case 0x3FF3: return isPAL;
 	}
 	return 0;
 }
@@ -570,18 +570,28 @@ void DrawNSF(uint8_t *XBuf) {
 
 
 	{
+<<<<<<< HEAD
 		int32_t *Bufpl;
 		int32_t mul = 0;
 
 		int l;
 		l = GetSoundBuffer(&Bufpl);
+=======
+		int32 mul = 0;
+		int l = GetSoundBuffer();
+>>>>>>> f31fc48c (Update libretro_core_options.h)
 
 		if (special == 0) {
 			if (FSettings.SoundVolume)
 				mul = 8192 * 240 / (16384 * FSettings.SoundVolume / 50);
 			for (x = 0; x < 256; x++) {
+<<<<<<< HEAD
 				uint32_t y;
 				y = 142 + ((Bufpl[(x * l) >> 8] * mul) >> 14);
+=======
+				uint32 y;
+				y = 142 + ((WaveFinal[(x * l) >> 8] * mul) >> 14);
+>>>>>>> f31fc48c (Update libretro_core_options.h)
 				if (y < 240)
 					XBuf[x + y * 256] = 3;
 			}
@@ -592,9 +602,15 @@ void DrawNSF(uint8_t *XBuf) {
 				double r;
 				uint32_t xp, yp;
 
+<<<<<<< HEAD
 				r = (Bufpl[(x * l) >> 8] * mul) >> 14;
 				xp = (int)(128 + r*cos(x*M_PI*2 / 256));
 				yp = (int)(120 + r*sin(x*M_PI*2 / 256));
+=======
+				r = (WaveFinal[(x * l) >> 8] * mul) >> 14;
+				xp = 128 + r*cos(x*M_PI*2 / 256);
+				yp = 120 + r*sin(x*M_PI*2 / 256);
+>>>>>>> e857be74 (Update libretro_core_options.h)
 				xp &= 255;
 				yp %= 240;
 				XBuf[xp + yp * 256] = 3;
@@ -609,7 +625,7 @@ void DrawNSF(uint8_t *XBuf) {
 				uint32_t m, n;
 
 				xc = (double)128 - x;
-				yc = 0 - ((double)(((Bufpl[(x * l) >> 8]) * mul) >> 14));
+				yc = 0 - ((double)(((WaveFinal[(x * l) >> 8]) * mul) >> 14));
 				t = M_PI + atan(yc / xc);
 				r = sqrt(xc * xc + yc * yc);
 
@@ -626,7 +642,7 @@ void DrawNSF(uint8_t *XBuf) {
 				uint32_t m, n;
 
 				xc = (double)x - 128;
-				yc = (double)((Bufpl[(x * l) >> 8] * mul) >> 14);
+				yc = (double)((WaveFinal[(x * l) >> 8] * mul) >> 14);
 				t = atan(yc / xc);
 				r = sqrt(xc * xc + yc * yc);
 

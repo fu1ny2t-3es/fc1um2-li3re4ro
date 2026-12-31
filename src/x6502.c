@@ -1403,6 +1403,7 @@ void X6502_Run(int32 cycles)
 {
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 	uint8_t *const ram = RAM;
 	uint32_t now = timestamp;
 	uint32_t nz;
@@ -1419,6 +1420,8 @@ void X6502_Run(int32 cycles)
 =======
 =======
 >>>>>>> 1b84f5fd (Update libretro_core_options.h)
+=======
+>>>>>>> ffa5f49e (Update libretro_core_options.h)
 	#define RdRAM RdMemNorm
 	#define WrRAM WrMemNorm
 	#define RdMem RdMemNorm
@@ -1491,6 +1494,9 @@ void X6502_Run(int32 cycles)
 =======
 >>>>>>> d3655823 ((X6502) Further cleanups)
 	if (PAL)
+=======
+	if (isPAL)
+>>>>>>> f31fc48c (Update libretro_core_options.h)
 		cycles *= 15;	/* 15*4=60 */
 	else
 		cycles *= 16;	/* 16*4=64 */
