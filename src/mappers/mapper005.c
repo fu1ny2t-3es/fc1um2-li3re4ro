@@ -387,8 +387,12 @@ static DECLFR(MMC5_ReadROMRAM) {
 static uint8 MMC5_ReadROMRAM(uint32 A) {
 	if (MMC5MemIn[(A - 0x6000) >> 13])
 		return Page[A >> 11][A];
+<<<<<<< HEAD
 	return X.DB;
 >>>>>>> f2dea7c9 (Update libretro_core_options.h)
+=======
+	return cpu.DB;
+>>>>>>> 590272d9 (Update libretro_core_options.h)
 }
 
 static void MMC5_WriteROMRAM(uint32 A, uint8 V) {
@@ -428,7 +432,7 @@ static uint8 MMC5_read(uint32 A) {
 	case 0x5206:
 		return((mul[0] * mul[1]) >> 8);
 	}
-	return(X.DB);
+	return(cpu.DB);
 }
 
 static void MMC5Synco(void) {
