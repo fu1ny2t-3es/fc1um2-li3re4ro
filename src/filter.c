@@ -25,6 +25,7 @@ static int32_t history_limit;
 #define NEOFILTER_TAPS ((FSettings.soundq == 2) ? SQ2NCOEFFS : NCOEFFS)
 static uint32_t mrratio;
 
+<<<<<<< HEAD
 int64_t sexyfilter_acc1 = 0, sexyfilter_acc2 = 0;
 
 /* SexyFilter2's separate accumulator. Like sexyfilter_acc1/_acc2 it
@@ -52,6 +53,10 @@ void SexyFilter_Reset(int32_t level)
    /* mrindex is reset in MakeFilters, which FCEUI_Sound calls on
     * every cart load, so it doesn't need to be reset here. */
 }
+=======
+void SexyFilter2(int32 *in, int32 count) {
+	static int64 acc = 0;
+>>>>>>> f9553c43 (Update ppu.c)
 
 /* What a frame's filtered samples come to at the player's volume, 256
  * being all of it. The volume is the last step, so that neither changing
@@ -99,6 +104,7 @@ void SexyFilter2(int32_t *in, int32_t count) {
 	}
 }
 
+<<<<<<< HEAD
 void SexyFilter(int32_t *in, int32_t *out, int32_t count) {
 	int32_t mul1, mul2, vmul;
 	const int lowpass    = FSettings.lowpass;
@@ -106,7 +112,28 @@ void SexyFilter(int32_t *in, int32_t *out, int32_t count) {
 
 	mul1 = (94 << 16) / FSettings.SndRate;
 	mul2 = (24 << 16) / FSettings.SndRate;
+<<<<<<< HEAD
 	vmul = FilterGain();
+=======
+<<<<<<< HEAD
+	vmul = (256 << 16) * 3 / 4 / 100;
+=======
+	vmul = (FSettings.SoundVolume << 16) * 3 / 4 / 100;
+=======
+int64 sexyfilter_acc1 = 0, sexyfilter_acc2 = 0;
+
+void SexyFilter(int32 *in, int32 *out, int32 count) {
+	int32 mul1 = (94 << 16) / FSettings.SndRate;
+	int32 mul2 = (24 << 16) / FSettings.SndRate;
+	int32 vmul = (FSettings.SoundVolume << 16) * 3 / 4 / 100;
+>>>>>>> f9553c43 (Update ppu.c)
+>>>>>>> 4b09b5c0 (Update ppu.c)
+
+	if (FSettings.soundq)
+		vmul /= 4;
+	else
+		vmul *= 2;	/* TODO:  Increase volume in low quality sound rendering code itself */
+>>>>>>> b5565d23 (Update ppu.c)
 
 	while (count) {
 		int64_t ino = (int64_t) * in * vmul;
@@ -224,17 +251,32 @@ int32_t NeoFilterSound(int32_t *in, int32_t *out, uint32_t inlen, int32_t *lefto
 }
 
 void MakeFilters(int32_t rate) {
+<<<<<<< HEAD
 	int32_t *tabs[8] = { C44100NTSC, C44100PAL, C48000NTSC, C48000PAL, C96000NTSC,
 					   C96000PAL, C32000NTSC, C32000PAL };
 	int32_t *sq2tabs[8] = { SQ2C44100NTSC, SQ2C44100PAL, SQ2C48000NTSC, SQ2C48000PAL,
 						  SQ2C96000NTSC, SQ2C96000PAL, SQ2C32000NTSC, SQ2C32000PAL };
+=======
+	int32_t *tabs[6] = { C44100NTSC, C44100PAL, C48000NTSC, C48000PAL, C96000NTSC,
+					   C96000PAL };
+	int32_t *sq2tabs[6] = { SQ2C44100NTSC, SQ2C44100PAL, SQ2C48000NTSC, SQ2C48000PAL,
+						  SQ2C96000NTSC, SQ2C96000PAL };
+<<<<<<< HEAD
+>>>>>>> 4eee3a3e (Update ppu.c)
 
 	int32_t *tmp;
 	int32_t x;
 	int32_t most;
 	int64_t sum = 0;
 	uint32_t nco;
+<<<<<<< HEAD
 	uint32_t idx;
+=======
+=======
+	int32 x;
+	uint32 nco;
+>>>>>>> f9553c43 (Update ppu.c)
+>>>>>>> 4eee3a3e (Update ppu.c)
 
 	if (FSettings.soundq == 2)
 		nco = SQ2NCOEFFS;
@@ -258,16 +300,25 @@ void MakeFilters(int32_t rate) {
 	idx |= (PAL ? 1 : 0);
 
 	if (FSettings.soundq == 2)
+<<<<<<< HEAD
 		tmp = sq2tabs[idx];
 	else
 		tmp = tabs[idx];
 
 	if (FSettings.soundq == 2)
+=======
+	{
+		int32 *tmp = sq2tabs[(PAL ? 1 : 0) | (rate == 48000 ? 2 : 0) | (rate == 96000 ? 4 : 0)];
+>>>>>>> 4eee3a3e (Update ppu.c)
 		for (x = 0; x < (SQ2NCOEFFS >> 1); x++)
 			sq2coeffs[x] = sq2coeffs[SQ2NCOEFFS - 1 - x] = tmp[x];
+	}
 	else
+	{
+		int32 *tmp = tabs[(PAL ? 1 : 0) | (rate == 48000 ? 2 : 0) | (rate == 96000 ? 4 : 0)];
 		for (x = 0; x < (NCOEFFS >> 1); x++)
 			coeffs[x] = coeffs[NCOEFFS - 1 - x] = tmp[x];
+<<<<<<< HEAD
 
 	most = 1;
 	for (x = 0; x < (int32_t)(NEOFILTER_TAPS >> 1); x++) {
@@ -279,6 +330,9 @@ void MakeFilters(int32_t rate) {
 	history_limit = 0x7FFFFFFF / most;
 	if (history_limit > 0x7FFFFFFF * (int64_t)64 / sum)
 		history_limit = (int32_t)(0x7FFFFFFF * (int64_t)64 / sum);
+=======
+	}
+>>>>>>> 4b09b5c0 (Update ppu.c)
 }
 
 /* Savestate chunk for the high-quality path: the resampling phase and

@@ -10,8 +10,15 @@ void FCEUPPU_LineUpdate(void);
 void FCEUPPU_SetVideoSystem(int w);
 
 extern void (*GameHBIRQHook)(void), (*GameHBIRQHook2)(void);
+<<<<<<< HEAD
 extern void FP_FASTAPASS(1) (*PPU_hook)(uint32_t A);
+<<<<<<< HEAD
 extern void (*GameA12Hook)(void);
+=======
+=======
+extern void (*PPU_hook)(uint32 A);
+>>>>>>> f9553c43 (Update ppu.c)
+>>>>>>> b5565d23 (Update ppu.c)
 
 /* For cart.c and banksw.h, mostly */
 extern uint8_t NTARAM[0x800], *vnapage[4];

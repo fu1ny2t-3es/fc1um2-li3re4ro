@@ -29,6 +29,7 @@
 
 X6502 X;
 
+<<<<<<< HEAD
 uint32_t timestamp;
 /* X.count == x6502_count_base - timestamp * 48 and
  * X.tcount == timestamp - run_op_ts hold at all times, and
@@ -39,6 +40,7 @@ uint32_t x6502_sound_lag;
 uint32_t x6502_sound_ts_state;
 int32_t x6502_count_base;
 void FP_FASTAPASS(1) (*MapIRQHook)(int a);
+<<<<<<< HEAD
 static void FP_FASTAPASS(1) (*ahead_hook)(int a);
 static int32_t (*hook_ahead)(void);
 
@@ -57,6 +59,13 @@ int32_t X6502_ScanlinesAhead(int32_t dots, int32_t steps) {
 		return 1;
 	return (dots + (steps - 1) * 341 + 2) / 3;
 }
+=======
+=======
+uint32 timestamp;
+uint32 sound_timestamp;
+void (*MapIRQHook)(int a);
+>>>>>>> f9553c43 (Update ppu.c)
+>>>>>>> b5565d23 (Update ppu.c)
 
 #define _IRQlow    X.IRQlow
 #define _jammed    X.jammed
@@ -117,6 +126,7 @@ static void MapWritePage(int p) {
 		wpage[p] = Page[p];
 }
 
+<<<<<<< HEAD
 static void LookUpReadPage(int p) {
 	const readfunc *f = &ARead[p << 11];
 	int x = 0;
@@ -133,6 +143,14 @@ static void LookUpReadPage(int p) {
 			rkind[p] = PAGE_RAM;
 	}
 	MapReadPage(p);
+=======
+<<<<<<< HEAD
+static INLINE uint8_t RdRAMFast(uint32_t A) {
+=======
+static INLINE uint8 RdRAMFast(uint32 A) {
+>>>>>>> f9553c43 (Update ppu.c)
+	return(_DB = RAM[A]);
+>>>>>>> b5565d23 (Update ppu.c)
 }
 
 static void LookUpWritePage(int p) {
@@ -167,7 +185,9 @@ void X6502_PageChanged(int p) {
 	MapWritePage(p);
 }
 
+<<<<<<< HEAD
 uint8_t FASTAPASS(1) X6502_DMR(uint32_t A) {
+<<<<<<< HEAD
 	timestamp++;
 	if (overclocked)
 		x6502_sound_lag++;
@@ -184,6 +204,21 @@ void FASTAPASS(2) X6502_DMW(uint32_t A, uint8_t V) {
 	timestamp++;
 	if (overclocked)
 		x6502_sound_lag++;
+=======
+=======
+uint8 X6502_DMR(uint32 A) {
+>>>>>>> f9553c43 (Update ppu.c)
+	ADDCYC(1);
+	return(X.DB = ARead[A](A));
+}
+
+<<<<<<< HEAD
+void FASTAPASS(2) X6502_DMW(uint32_t A, uint8_t V) {
+=======
+void X6502_DMW(uint32 A, uint8 V) {
+>>>>>>> f9553c43 (Update ppu.c)
+	ADDCYC(1);
+>>>>>>> b5565d23 (Update ppu.c)
 	BWrite[A](A, V);
 }
 
@@ -683,11 +718,11 @@ static const uint8_t CycTable[256] =
 /*0xF0*/ 2, 5, 2, 8, 4, 4, 6, 6, 2, 4, 2, 7, 4, 4, 7, 7,
 };
 
-void FASTAPASS(1) X6502_IRQBegin(int w) {
+void X6502_IRQBegin(int w) {
 	_IRQlow |= w;
 }
 
-void FASTAPASS(1) X6502_IRQEnd(int w) {
+void X6502_IRQEnd(int w) {
 	_IRQlow &= ~w;
 }
 
@@ -729,10 +764,14 @@ void X6502_Power(void) {
 	X6502_Reset();
 }
 
+<<<<<<< HEAD
 int32_t X6502_OpCycles(void) {
 	return (int32_t)(timestamp - run_op_ts);
 }
 
+=======
+<<<<<<< HEAD
+>>>>>>> b5565d23 (Update ppu.c)
 void X6502_Rebase(void) {
 	x6502_count_base = (int32_t)((uint32_t)x6502_count_base - timestamp * 48);
 	run_op_ts -= timestamp;
@@ -760,6 +799,7 @@ void X6502_LoadState(void) {
 	x6502_sound_lag = timestamp - x6502_sound_ts_state;
 }
 
+<<<<<<< HEAD
 #define _PC pc
 #define _A  a
 #define _X  x_
@@ -782,6 +822,134 @@ void X6502_Run(int32_t cycles) {
 }
 
 void X6502_RunSteps(int32_t cycles, int32_t (*step)(void), int32_t (*ahead)(void))
+=======
+=======
+<<<<<<< HEAD
+>>>>>>> 72eeef7e (Update ppu.c)
+void X6502_Run(int32_t cycles)
+=======
+<<<<<<< HEAD
+#ifdef FCEUDEF_DEBUGGER
+static void X6502_RunDebug(int32 cycles) {
+	#define RdRAM RdMemHook
+	#define WrRAM WrMemHook
+	#define RdMem RdMemHook
+	#define WrMem WrMemHook
+
+	if (PAL)
+		cycles *= 15;	/* 15*4=60 */
+	else
+		cycles *= 16;	/* 16*4=64 */
+
+	_count += cycles;
+
+	while (_count > 0) {
+		int32 temp;
+		uint8 b1;
+
+		if (_IRQlow) {
+			if (_IRQlow & FCEU_IQRESET) {
+				_PC = RdMem(0xFFFC);
+				_PC |= RdMem(0xFFFD) << 8;
+				_jammed = 0;
+				_PI = _P = I_FLAG;
+				_IRQlow &= ~FCEU_IQRESET;
+			} else if (_IRQlow & FCEU_IQNMI2) {
+				_IRQlow &= ~FCEU_IQNMI2;
+				_IRQlow |= FCEU_IQNMI;
+			} else if (_IRQlow & FCEU_IQNMI) {
+				if (!_jammed) {
+					ADDCYC(7);
+					PUSH(_PC >> 8);
+					PUSH(_PC);
+					PUSH((_P & ~B_FLAG) | (U_FLAG));
+					_P |= I_FLAG;
+					_PC = RdMem(0xFFFA);
+					_PC |= RdMem(0xFFFB) << 8;
+					_IRQlow &= ~FCEU_IQNMI;
+				}
+			} else {
+				if (!(_PI & I_FLAG) && !_jammed) {
+					ADDCYC(7);
+					PUSH(_PC >> 8);
+					PUSH(_PC);
+					PUSH((_P & ~B_FLAG) | (U_FLAG));
+					_P |= I_FLAG;
+					_PC = RdMem(0xFFFE);
+					_PC |= RdMem(0xFFFF) << 8;
+				}
+			}
+			_IRQlow &= ~(FCEU_IQTEMP);
+			if (_count <= 0) {
+				_PI = _P;
+				return;
+			}	/* Should increase accuracy without a
+				 * major speed hit.
+				 */
+		}
+
+		if (X.CPUHook) X.CPUHook(&X);
+		/* Ok, now the real fun starts.
+		 * Do the pre-exec voodoo.
+		 */
+		if (X.ReadHook || X.WriteHook) {
+			uint32 tsave = timestamp;
+			XSave = X;
+
+			fceuindbg = 1;
+			X.preexec = 1;
+			b1 = RdMem(_PC);
+			_PC++;
+			if (encryptOpcodes ==12) b1 =b1 &0x39 | b1 >>1 &0x42 | b1 <<1 &0x84;
+			if (encryptOpcodes ==14) b1 =b1 &0x3F | b1 >>1 &0x40 | b1 <<1 &0x80;
+			switch (b1) {
+				#include "ops.h"
+			}
+
+			timestamp = tsave;
+
+			/* In case an NMI/IRQ/RESET was triggered by the debugger.
+			 * Should we also copy over the other hook variables?
+			 */
+			XSave.IRQlow = X.IRQlow;
+			XSave.ReadHook = X.ReadHook;
+			XSave.WriteHook = X.WriteHook;
+			XSave.CPUHook = X.CPUHook;
+			X = XSave;
+			fceuindbg = 0;
+		}
+
+		_PI = _P;
+		b1 = RdMem(_PC);
+		ADDCYC(CycTable[b1]);
+
+		temp = _tcount;
+		_tcount = 0;
+		if (MapIRQHook) MapIRQHook(temp);
+
+      if (!overclocked)
+         FCEU_SoundCPUHook(temp);
+
+		_PC++;
+		if (encryptOpcodes ==12) b1 =b1 &0x39 | b1 >>1 &0x42 | b1 <<1 &0x84;
+		if (encryptOpcodes ==14) b1 =b1 &0x3F | b1 >>1 &0x40 | b1 <<1 &0x80;
+		switch (b1) {
+			#include "ops.h"
+		}
+	}
+	#undef RdRAM
+	#undef WrRAM
+	#undef RdMem
+	#undef WrMem
+}
+
+static void X6502_RunNormal(int32 cycles)
+#else
+=======
+>>>>>>> 25b7716 (Update ppu.c)
+void X6502_Run(int32 cycles)
+>>>>>>> f9553c43 (Update ppu.c)
+>>>>>>> b5565d23 (Update ppu.c)
 {
 	uint8_t *const ram = RAM;
 	uint32_t now = timestamp;
@@ -790,10 +958,27 @@ void X6502_RunSteps(int32_t cycles, int32_t (*step)(void), int32_t (*ahead)(void
 	uint8_t a = X.A, x_ = X.X, y = X.Y, sp = X.S;
 	uint8_t p, slow;
 
+<<<<<<< HEAD
 	SET_P(X.P);
 	run_old_i = X.mooPI;
 	run_db    = X.DB;
 	loop_pc   = NO_LOOP;
+=======
+<<<<<<< HEAD
+	#if (defined(C80x86) && defined(__GNUC__))
+	/* Gives a nice little speed boost. */
+	register uint16_t pbackus asm ("edi");
+	#else
+	uint16_t pbackus;
+	#endif
+	/* overclocked only changes between runs; a local stays in a register
+	 * across the handler calls the global has to be reloaded after. */
+	const unsigned run_overclocked = overclocked;
+	/* timestamp at the last opcode fetch, and where the run ends:
+	 * X.count > 0 while timestamp < end_ts. */
+	uint32_t hook_ts = x6502_hook_ts;
+	int32_t end_ts;
+>>>>>>> b5565d23 (Update ppu.c)
 
 	run_step  = step;
 	run_ahead = ahead;
@@ -803,10 +988,17 @@ void X6502_RunSteps(int32_t cycles, int32_t (*step)(void), int32_t (*ahead)(void
 	if ((_PI ^ _P) & I_FLAG)
 		POLL_OLD_I;
 
+<<<<<<< HEAD
 	for (;;) {
 		const uint8_t *page = rpage[_PC >> 11];
 		uint32_t before;
 		uint8_t b1, db;
+=======
+	pbackus = _PC;
+=======
+	uint16 pbackus = _PC;
+>>>>>>> f9553c43 (Update ppu.c)
+>>>>>>> b5565d23 (Update ppu.c)
 
 		if (page && (_PC & 0x7FF) < 0x7FE) {
 			b1     = page[_PC];
