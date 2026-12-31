@@ -178,6 +178,7 @@ static void M178WriteSnd(uint32 A, uint8 V) {
 static uint8 M178ReadSnd(uint32 A) {
 	if (A == 0x5800)
 <<<<<<< HEAD
+<<<<<<< HEAD
 		return (X.DB & 0xBF) | ((pcm_enable ^ 1) << 6);
 	return X.DB;
 <<<<<<< HEAD
@@ -216,7 +217,14 @@ static void M551Power(void) {
 		return (cpu.DB & 0xBF) | ((pcm_enable ^ 1) << 6);
 	return cpu.DB;
 >>>>>>> b9e5a2e (Update libretro_core_options.h)
+<<<<<<< HEAD
 >>>>>>> 53841943 (Update libretro_core_options.h)
+=======
+=======
+		return (cpu.openbus & 0xBF) | ((pcm_enable ^ 1) << 6);
+	return cpu.openbus;
+>>>>>>> e053422 (Update libretro_core_options.h)
+>>>>>>> 1a52b74a (Update libretro_core_options.h)
 }
 
 static void M178Power(void) {
