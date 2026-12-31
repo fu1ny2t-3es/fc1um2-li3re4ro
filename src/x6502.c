@@ -67,9 +67,46 @@ void (*MapIRQHook)(int a);
 >>>>>>> f6efdc94 (Update Makefile.libretro)
 >>>>>>> 3298ea99 (Update Makefile.libretro)
 
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+#define _PC        X.PC
+#define _A         X.A
+#define _X         X.X
+#define _Y         X.Y
+#define _S         X.S
+#define _P         X.P
+#define _PI        X.mooPI
+#define _DB        X.DB
+>>>>>>> 34a232ed (Update Makefile.libretro)
 #define _IRQlow    X.IRQlow
 #define _jammed    X.jammed
+=======
+#define CPU_PC     X.PC
+#define CPU_A      X.A
+#define CPU_X      X.X
+#define CPU_Y      X.Y
+#define CPU_S      X.S
+#define CPU_P      X.P
+#define CPU_PI     X.mooPI
+#define CPU_DB        X.DB
+#define CPU_count     X.count
+#define CPU_tcount    X.tcount
+#define CPU_IRQlow    X.IRQlow
+#define CPU_jammed    X.jammed
+>>>>>>> addf0b00 (Update Makefile.libretro)
 
+<<<<<<< HEAD
+=======
+#define ADDCYC_OC(x, oc) {							\
+	int __x = x;									\
+<<<<<<< HEAD
+	timestamp += __x;								\
+	if (oc) x6502_sound_lag += __x;					\
+}
+#define ADDCYC(x) ADDCYC_OC(x, overclocked)
+
+>>>>>>> 34a232ed (Update Makefile.libretro)
 uint8_t encryptOpcodes = 0;
 uint8_t encryptOpcodesConfig = 0;
 
@@ -95,8 +132,15 @@ static uint8_t DecryptOpcode(uint8_t b1) {
 	default:
 		return b1;
 	}
+=======
+	CPU_tcount += __x;									\
+	CPU_count -= __x * 48;								\
+	timestamp += __x;  \
+	if (!overclocked) sound_timestamp +=  __x; \
+>>>>>>> addf0b00 (Update Makefile.libretro)
 }
 
+<<<<<<< HEAD
 /* Memory a 2 KiB page is read from or written to without its handlers, less
  * the page's address; NULL if they have to be called. The table of handlers
  * is only looked at when a page is first used after a change to it. PC is
@@ -116,6 +160,16 @@ static void MapReadPage(int p) {
 		rpage[p] = RAM - (p << 11);
 	else if (rkind[p] == PAGE_CART || (rkind[p] == PAGE_CART_OB && !CartPageUnmapped(p)))
 		rpage[p] = Page[p];
+=======
+<<<<<<< HEAD
+static INLINE uint8_t RdMemNorm(uint32_t A) {
+	return(_DB = ARead[A](A));
+=======
+static INLINE uint8 RdMemNorm(uint32 A) {
+	CPU_DB = ARead[A](A);
+	return(CPU_DB);
+>>>>>>> 2a28b99b (Update Makefile.libretro)
+>>>>>>> 34a232ed (Update Makefile.libretro)
 }
 
 static void MapWritePage(int p) {
@@ -148,8 +202,10 @@ static void LookUpReadPage(int p) {
 static INLINE uint8_t RdRAMFast(uint32_t A) {
 =======
 static INLINE uint8 RdRAMFast(uint32 A) {
+<<<<<<< HEAD
 >>>>>>> f6efdc94 (Update Makefile.libretro)
 	return(_DB = RAM[A]);
+<<<<<<< HEAD
 >>>>>>> 3298ea99 (Update Makefile.libretro)
 }
 
@@ -183,6 +239,17 @@ void X6502_PageChanged(int p) {
 	pages_changed = 1;
 	MapReadPage(p);
 	MapWritePage(p);
+=======
+=======
+	CPU_DB = RAM[A];
+	return(CPU_DB);
+>>>>>>> 2a28b99b (Update Makefile.libretro)
+}
+
+static INLINE void WrRAMFast(uint32_t A, uint8_t V) {
+	RAM[A] = V;
+	CPU_DB = V;
+>>>>>>> 34a232ed (Update Makefile.libretro)
 }
 
 <<<<<<< HEAD
@@ -411,12 +478,22 @@ static NOINLINE uint8_t RunHooks(uint32_t now, uint32_t before, uint8_t db, uint
 #define ADDCYC(x) now += (x)
 
 #define PUSH(V) {									\
+<<<<<<< HEAD
 	uint8_t VTMP = V;								\
+=======
+<<<<<<< HEAD
+	uint8_t VTMP = V;									\
+>>>>>>> 34a232ed (Update Makefile.libretro)
 	WrRAM(0x100 + _S, VTMP);						\
 	_S--;											\
+=======
+	uint8 VTMP = V;									\
+	WrRAM(0x100 + CPU_S, VTMP);						\
+	CPU_S--;											\
+>>>>>>> 2a28b99b (Update Makefile.libretro)
 }
 
-#define POP() RdRAM(0x100 + (++_S))
+#define POP() RdRAM(0x100 + (++CPU_S))
 
 /* The Z and N flags are kept as the last result: Z is whether its low byte
  * is 0, and N is its bit 7 or 15. They are not in _P. */
@@ -431,6 +508,7 @@ static NOINLINE uint8_t RunHooks(uint32_t now, uint32_t before, uint8_t db, uint
 	_NZ = ((PTMP & N_FLAG) << 8) | (~PTMP & Z_FLAG);	\
 }
 
+<<<<<<< HEAD
 /* The next poll for interrupts sees the I flag from before a change. */
 #define POLL_OLD_I run_event = run_limit = ALWAYS
 
@@ -448,15 +526,27 @@ static NOINLINE uint8_t RunHooks(uint32_t now, uint32_t before, uint8_t db, uint
 		loop_pc = NO_LOOP;							\
 	}												\
 }
+=======
+#define X_ZN(zort)  CPU_P &= ~(Z_FLAG | N_FLAG); CPU_P |= ZNTable[zort]
+#define X_ZNT(zort) CPU_P |= ZNTable[zort]
+>>>>>>> 34a232ed (Update Makefile.libretro)
 
 #define JR(cond) {									\
 	if (cond)										\
 	{												\
+<<<<<<< HEAD
 		uint32_t tmp;									\
 		int32_t disp;									\
 		disp = (int8_t)OPERAND();					\
 		_PC++;										\
+=======
+		uint32 tmp;									\
+		int32 disp;									\
+		disp = (int8)RdMem(CPU_PC);					\
+		CPU_PC++;										\
+>>>>>>> 2a28b99b (Update Makefile.libretro)
 		ADDCYC(1);									\
+<<<<<<< HEAD
 		tmp = _PC;									\
 		_PC = (_PC + disp) & 0xFFFF;				\
 		if ((tmp ^ _PC) & 0x100) {					\
@@ -466,19 +556,34 @@ static NOINLINE uint8_t RunHooks(uint32_t now, uint32_t before, uint8_t db, uint
 		if (disp < 0)								\
 			LOOPED();								\
 	} else _PC++;									\
+=======
+		tmp = CPU_PC;									\
+		CPU_PC += disp;								\
+		if ((tmp ^ CPU_PC) & 0x100)					\
+			ADDCYC(1);								\
+	} else CPU_PC++;									\
+>>>>>>> 34a232ed (Update Makefile.libretro)
 }
 
-#define LDA     _A = x; X_ZN(_A)
-#define LDX     _X = x; X_ZN(_X)
-#define LDY     _Y = x; X_ZN(_Y)
+#define LDA     CPU_A = x; X_ZN(CPU_A)
+#define LDX     CPU_X = x; X_ZN(CPU_X)
+#define LDY     CPU_Y = x; X_ZN(CPU_Y)
 
 /* All of the freaky arithmetic operations. */
+<<<<<<< HEAD
 #define AND     _A &= x; X_ZN(_A)
 #define BIT     _P = (_P & ~V_FLAG) | (x & V_FLAG); _NZ = ((x & N_FLAG) << 8) | (x & _A)
 #define EOR     _A ^= x; X_ZN(_A)
 #define ORA     _A |= x; X_ZN(_A)
+=======
+#define AND     CPU_A &= x; X_ZN(CPU_A)
+#define BIT     CPU_P &= ~(Z_FLAG | V_FLAG | N_FLAG); CPU_P |= ZNTable[x & CPU_A] & Z_FLAG; CPU_P |= x & (V_FLAG | N_FLAG)
+#define EOR     CPU_A ^= x; X_ZN(CPU_A)
+#define ORA     CPU_A |= x; X_ZN(CPU_A)
+>>>>>>> 34a232ed (Update Makefile.libretro)
 
 #define ADC {										\
+<<<<<<< HEAD
 	uint32_t l = _A + x + (_P & 1);					\
 	_P &= ~(C_FLAG | V_FLAG);						\
 	_P |= ((((_A ^ x) & 0x80) ^ 0x80) & ((_A ^ l) & 0x80)) >> 1;  \
@@ -494,53 +599,94 @@ static NOINLINE uint8_t RunHooks(uint32_t now, uint32_t before, uint8_t db, uint
 	_P |= ((l >> 8) & C_FLAG) ^ C_FLAG;				\
 	_A = l;											\
 	X_ZNT(_A);										\
+=======
+	uint32 l = CPU_A + x + (CPU_P & 1);					\
+	CPU_P &= ~(Z_FLAG | C_FLAG | N_FLAG | V_FLAG);		\
+	CPU_P |= ((((CPU_A ^ x) & 0x80) ^ 0x80) & ((CPU_A ^ l) & 0x80)) >> 1;  \
+	CPU_P |= (l >> 8) & C_FLAG;						\
+	CPU_A = l;											\
+	X_ZNT(CPU_A);										\
+}
+
+#define SBC {										\
+	uint32 l = CPU_A - x - ((CPU_P & 1) ^ 1);				\
+	CPU_P &= ~(Z_FLAG | C_FLAG | N_FLAG | V_FLAG);		\
+	CPU_P |= ((CPU_A ^ l) & (CPU_A ^ x) & 0x80) >> 1;		\
+	CPU_P |= ((l >> 8) & C_FLAG) ^ C_FLAG;				\
+	CPU_A = l;											\
+	X_ZNT(CPU_A);										\
+>>>>>>> 2a28b99b (Update Makefile.libretro)
 }
 
 #define CMPL(a1, a2) {								\
 	uint32_t t = a1 - a2;								\
 	X_ZN(t & 0xFF);									\
-	_P &= ~C_FLAG;									\
-	_P |= ((t >> 8) & C_FLAG) ^ C_FLAG;				\
+	CPU_P &= ~C_FLAG;									\
+	CPU_P |= ((t >> 8) & C_FLAG) ^ C_FLAG;				\
 }
 
 /* Special undocumented operation.  Very similar to CMP. */
 #define AXS {										\
+<<<<<<< HEAD
 	uint32_t t = (_A & _X) - x;						\
+=======
+	uint32 t = (CPU_A & CPU_X) - x;						\
+>>>>>>> 2a28b99b (Update Makefile.libretro)
 	X_ZN(t & 0xFF);									\
-	_P &= ~C_FLAG;									\
-	_P |= ((t >> 8) & C_FLAG) ^ C_FLAG;				\
-	_X = t;											\
+	CPU_P &= ~C_FLAG;									\
+	CPU_P |= ((t >> 8) & C_FLAG) ^ C_FLAG;				\
+	CPU_X = t;											\
 }
 
-#define CMP     CMPL(_A, x)
-#define CPX     CMPL(_X, x)
-#define CPY     CMPL(_Y, x)
+#define CMP     CMPL(CPU_A, x)
+#define CPX     CMPL(CPU_X, x)
+#define CPY     CMPL(CPU_Y, x)
 
 /* The following operations modify the byte being worked on. */
 #define DEC     x--; X_ZN(x)
 #define INC     x++; X_ZN(x)
 
+<<<<<<< HEAD
 #define ASL     _P &= ~C_FLAG; _P |= x >> 7; x <<= 1; X_ZN(x)
 #define LSR     _P &= ~C_FLAG; _P |= x & 1; x >>= 1; X_ZNT(x)
 
 /* For undocumented instructions, maybe for other things later... */
 #define LSRA    _P &= ~C_FLAG; _P |= _A & 1; _A >>= 1; X_ZNT(_A)
+=======
+#define ASL     CPU_P &= ~C_FLAG; CPU_P |= x >> 7; x <<= 1; X_ZN(x)
+#define LSR     CPU_P &= ~(C_FLAG | N_FLAG | Z_FLAG); CPU_P |= x & 1; x >>= 1; X_ZNT(x)
+
+/* For undocumented instructions, maybe for other things later... */
+#define LSRA    CPU_P &= ~(C_FLAG | N_FLAG | Z_FLAG); CPU_P |= CPU_A & 1; CPU_A >>= 1; X_ZNT(CPU_A)
+>>>>>>> 34a232ed (Update Makefile.libretro)
 
 #define ROL {										\
 	uint8_t l = x >> 7;								\
 	x <<= 1;										\
+<<<<<<< HEAD
 	x |= _P & C_FLAG;								\
 	_P &= ~C_FLAG;				\
 	_P |= l;										\
+=======
+	x |= CPU_P & C_FLAG;								\
+	CPU_P &= ~(Z_FLAG | N_FLAG | C_FLAG);				\
+	CPU_P |= l;										\
+>>>>>>> 34a232ed (Update Makefile.libretro)
 	X_ZNT(x);										\
 }
 
 #define ROR {										\
 	uint8_t l = x & 1;								\
 	x >>= 1;										\
+<<<<<<< HEAD
 	x |= (_P & C_FLAG) << 7;						\
 	_P &= ~C_FLAG;				\
 	_P |= l;										\
+=======
+	x |= (CPU_P & C_FLAG) << 7;						\
+	CPU_P &= ~(Z_FLAG | N_FLAG | C_FLAG);				\
+	CPU_P |= l;										\
+>>>>>>> 34a232ed (Update Makefile.libretro)
 	X_ZNT(x);										\
 }
 
@@ -560,6 +706,7 @@ static INLINE uint32_t READ_LE16(const uint8_t *p) {
 
 /* Absolute */
 #define GetAB(target) {								\
+<<<<<<< HEAD
 	if (page) {										\
 		target = READ_LE16(page + _PC);				\
 		_DB = target >> 8;							\
@@ -568,6 +715,12 @@ static INLINE uint32_t READ_LE16(const uint8_t *p) {
 		target |= RdMem(_PC + 1) << 8;				\
 	}												\
 	_PC += 2;										\
+=======
+	target = RdMem(CPU_PC);							\
+	CPU_PC++;											\
+	target |= RdMem(CPU_PC) << 8;						\
+	CPU_PC++;											\
+>>>>>>> 34a232ed (Update Makefile.libretro)
 }
 
 /* Absolute Indexed(for reads) */
@@ -595,22 +748,39 @@ static INLINE uint32_t READ_LE16(const uint8_t *p) {
 
 /* Zero Page */
 #define GetZP(target) {								\
+<<<<<<< HEAD
 	target = OPERAND();							\
 	_PC++;											\
+=======
+	target = RdMem(CPU_PC);							\
+	CPU_PC++;											\
+>>>>>>> 34a232ed (Update Makefile.libretro)
 }
 
 /* Zero Page Indexed */
 #define GetZPI(target, i) {							\
+<<<<<<< HEAD
 	target = i + OPERAND();						\
 	_PC++;											\
+=======
+	target = i + RdMem(CPU_PC);						\
+	CPU_PC++;											\
+>>>>>>> 34a232ed (Update Makefile.libretro)
 }
 
 /* Indexed Indirect */
 #define GetIX(target) {								\
+<<<<<<< HEAD
 	uint8_t tmp;										\
 	tmp = OPERAND();								\
 	_PC++;											\
 	tmp += _X;										\
+=======
+	uint8 tmp;										\
+	tmp = RdMem(CPU_PC);								\
+	CPU_PC++;											\
+	tmp += CPU_X;										\
+>>>>>>> 2a28b99b (Update Makefile.libretro)
 	target = RdRAM(tmp);							\
 	tmp++;											\
 	target |= RdRAM(tmp) << 8;						\
@@ -618,15 +788,22 @@ static INLINE uint32_t READ_LE16(const uint8_t *p) {
 
 /* Indirect Indexed(for reads) */
 #define GetIYRD(target) {							\
+<<<<<<< HEAD
 	uint32_t rt;										\
 	uint8_t tmp;										\
 	tmp = OPERAND();								\
 	_PC++;											\
+=======
+	uint32 rt;										\
+	uint8 tmp;										\
+	tmp = RdMem(CPU_PC);								\
+	CPU_PC++;											\
+>>>>>>> 2a28b99b (Update Makefile.libretro)
 	rt = RdRAM(tmp);								\
 	tmp++;											\
 	rt |= RdRAM(tmp) << 8;							\
 	target = rt;									\
-	target += _Y;									\
+	target += CPU_Y;									\
 	if ((target ^ rt) & 0x100) {					\
 		target &= 0xFFFF;							\
 		RdMem((target - 0x100) & 0xFFFF);			\
@@ -636,15 +813,22 @@ static INLINE uint32_t READ_LE16(const uint8_t *p) {
 
 /* Indirect Indexed(for writes and rmws) */
 #define GetIYWR(target) {							\
+<<<<<<< HEAD
 	uint32_t rt;										\
 	uint8_t tmp;										\
 	tmp = OPERAND();								\
 	_PC++;											\
+=======
+	uint32 rt;										\
+	uint8 tmp;										\
+	tmp = RdMem(CPU_PC);								\
+	CPU_PC++;											\
+>>>>>>> 2a28b99b (Update Makefile.libretro)
 	rt = RdRAM(tmp);								\
 	tmp++;											\
 	rt |= RdRAM(tmp) << 8;							\
 	target = rt;									\
-	target += _Y;									\
+	target += CPU_Y;									\
 	target &= 0xFFFF;								\
 	RdMem((target & 0x00FF) | (rt & 0xFF00));		\
 }
@@ -654,6 +838,7 @@ and operation macros.  Note that operation macros will always operate(redundant
 redundant) on the variable "x".
 */
 
+<<<<<<< HEAD
 #define RMW_A(op)       { uint8_t x = _A; op; _A = x; break; }	/* Meh... */
 #define RMW_AB(op)      { uint32_t A; uint8_t x; GetAB(A); x = RdMem(A); WrMem(A, x); op; WrMem(A, x); break; }
 #define RMW_ABI(reg, op) { uint32_t A; uint8_t x; GetABIWR(A, reg); x = RdMem(A); WrMem(A, x); op; WrMem(A, x); break; }
@@ -697,6 +882,38 @@ redundant) on the variable "x".
 }
 #define ST_IX(r)        { uint32_t A; GetIX(A); WrMem(A, r); break; }
 #define ST_IY(r)        { uint32_t A; GetIYWR(A); WrMem(A, r); break; }
+=======
+#define RMWCPU_A(op)       { uint8 x = CPU_A; op; CPU_A = x; break; }	/* Meh... */
+#define RMWCPU_AB(op)      { uint32 A; uint8 x; GetAB(A); x = RdMem(A); WrMem(A, x); op; WrMem(A, x); break; }
+#define RMWCPU_ABI(reg, op) { uint32 A; uint8 x; GetABIWR(A, reg); x = RdMem(A); WrMem(A, x); op; WrMem(A, x); break; }
+#define RMWCPU_ABX(op)     RMWCPU_ABI(CPU_X, op)
+#define RMWCPU_ABY(op)     RMWCPU_ABI(CPU_Y, op)
+#define RMW_IX(op)      { uint32 A; uint8 x; GetIX(A); x = RdMem(A); WrMem(A, x); op; WrMem(A, x); break; }
+#define RMW_IY(op)      { uint32 A; uint8 x; GetIYWR(A); x = RdMem(A); WrMem(A, x); op; WrMem(A, x); break; }
+#define RMW_ZP(op)      { uint8 A; uint8 x; GetZP(A); x = RdRAM(A); op; WrRAM(A, x); break; }
+#define RMW_ZPX(op)     { uint8 A; uint8 x; GetZPI(A, CPU_X); x = RdRAM(A); op; WrRAM(A, x); break; }
+
+#define LD_IM(op)       { uint8 x; x = RdMem(CPU_PC); CPU_PC++; op; break; }
+#define LD_ZP(op)       { uint8 A; uint8 x; GetZP(A); x = RdRAM(A); op; break; }
+#define LD_ZPX(op)      { uint8 A; uint8 x; GetZPI(A, CPU_X); x = RdRAM(A); op; break; }
+#define LD_ZPY(op)      { uint8 A; uint8 x; GetZPI(A, CPU_Y); x = RdRAM(A); op; break; }
+#define LDCPU_AB(op)       { uint32 A; uint8 x; GetAB(A); x = RdMem(A); op; break; }
+#define LDCPU_ABI(reg, op) { uint32 A; uint8 x; GetABIRD(A, reg); x = RdMem(A); op; break; }
+#define LDCPU_ABX(op)      LDCPU_ABI(CPU_X, op)
+#define LDCPU_ABY(op)      LDCPU_ABI(CPU_Y, op)
+#define LD_IX(op)       { uint32 A; uint8 x; GetIX(A); x = RdMem(A); op; break; }
+#define LD_IY(op)       { uint32 A; uint8 x; GetIYRD(A); x = RdMem(A); op; break; }
+
+#define ST_ZP(r)        { uint8 A; GetZP(A); WrRAM(A, r); break; }
+#define ST_ZPX(r)       { uint8 A; GetZPI(A, CPU_X); WrRAM(A, r); break; }
+#define ST_ZPY(r)       { uint8 A; GetZPI(A, CPU_Y); WrRAM(A, r); break; }
+#define STCPU_AB(r)        { uint32 A; GetAB(A); WrMem(A, r); break; }
+#define STCPU_ABI(reg, r)  { uint32 A; GetABIWR(A, reg); WrMem(A, r); break; }
+#define STCPU_ABX(r)       STCPU_ABI(CPU_X, r)
+#define STCPU_ABY(r)       STCPU_ABI(CPU_Y, r)
+#define ST_IX(r)        { uint32 A; GetIX(A); WrMem(A, r); break; }
+#define ST_IY(r)        { uint32 A; GetIYWR(A); WrMem(A, r); break; }
+>>>>>>> 2a28b99b (Update Makefile.libretro)
 
 static const uint8_t CycTable[256] =
 {
@@ -719,11 +936,11 @@ static const uint8_t CycTable[256] =
 };
 
 void X6502_IRQBegin(int w) {
-	_IRQlow |= w;
+	CPU_IRQlow |= w;
 }
 
 void X6502_IRQEnd(int w) {
-	_IRQlow &= ~w;
+	CPU_IRQlow &= ~w;
 }
 
 /* The NMI comes when the run ends. If BRK or an IRQ took the last seven cycles of
@@ -731,6 +948,7 @@ void X6502_IRQEnd(int w) {
  * One that came later waits for an opcode, as those cycles don't end with a look
  * for interrupts. */
 void TriggerNMI(void) {
+<<<<<<< HEAD
 	if (run_vectored != timestamp)
 		_IRQlow |= FCEU_IQNMI;
 	else if ((int32_t)timestamp - run_end < 2)
@@ -739,14 +957,17 @@ void TriggerNMI(void) {
 		X.PC  = ARead[0xFFFA](0xFFFA);
 		X.PC |= ARead[0xFFFB](0xFFFB) << 8;
 	}
+=======
+	CPU_IRQlow |= FCEU_IQNMI;
+>>>>>>> 34a232ed (Update Makefile.libretro)
 }
 
 void TriggerNMI2(void) {
-	_IRQlow |= FCEU_IQNMI2;
+	CPU_IRQlow |= FCEU_IQNMI2;
 }
 
 void X6502_Reset(void) {
-	_IRQlow = FCEU_IQRESET;
+	CPU_IRQlow = FCEU_IQRESET;
 }
 
 void X6502_Init(void) {
@@ -755,12 +976,27 @@ void X6502_Init(void) {
 }
 
 void X6502_Power(void) {
+<<<<<<< HEAD
 	X.count = X.tcount = _IRQlow = X.PC = X.A = X.X = X.Y = X.P = X.mooPI = X.DB = _jammed = 0;
 	X.S = 0;	/* the reset takes 3 off */
 	timestamp = 0;
 	x6502_sound_lag = 0;
 	x6502_count_base = 0;
 	run_op_ts = 0;
+=======
+<<<<<<< HEAD
+	X.count = X.tcount = _IRQlow = _PC = _A = _X = _Y = _P = _PI = _DB = _jammed = 0;
+	_S = 0xFD;
+	timestamp = 0;
+	x6502_sound_lag = 0;
+	x6502_count_base = 0;
+	x6502_hook_ts = 0;
+=======
+	CPU_count = CPU_tcount = CPU_IRQlow = CPU_PC = CPU_A = CPU_X = CPU_Y = CPU_P = CPU_PI = CPU_DB = CPU_jammed = 0;
+	CPU_S = 0xFD;
+	timestamp = sound_timestamp = 0;
+>>>>>>> addf0b00 (Update Makefile.libretro)
+>>>>>>> 34a232ed (Update Makefile.libretro)
 	X6502_Reset();
 }
 
@@ -951,6 +1187,7 @@ void X6502_Run(int32 cycles)
 >>>>>>> f6efdc94 (Update Makefile.libretro)
 >>>>>>> 3298ea99 (Update Makefile.libretro)
 {
+<<<<<<< HEAD
 	uint8_t *const ram = RAM;
 	uint32_t now = timestamp;
 	uint32_t nz;
@@ -964,6 +1201,14 @@ void X6502_Run(int32 cycles)
 	run_db    = X.DB;
 	loop_pc   = NO_LOOP;
 =======
+=======
+	#define RdRAM RdMemNorm
+	#define WrRAM WrMemNorm
+	#define RdMem RdMemNorm
+	#define WrMem WrMemNorm
+
+<<<<<<< HEAD
+>>>>>>> 34a232ed (Update Makefile.libretro)
 <<<<<<< HEAD
 	#if (defined(C80x86) && defined(__GNUC__))
 	/* Gives a nice little speed boost. */
@@ -998,6 +1243,7 @@ void X6502_Run(int32 cycles)
 =======
 	uint16 pbackus = _PC;
 >>>>>>> f6efdc94 (Update Makefile.libretro)
+<<<<<<< HEAD
 >>>>>>> 3298ea99 (Update Makefile.libretro)
 
 		if (page && (_PC & 0x7FF) < 0x7FE) {
@@ -1014,6 +1260,90 @@ void X6502_Run(int32 cycles)
 		}
 
 		_DB = run_db;
+=======
+=======
+	uint16 pbackus = CPU_PC;
+>>>>>>> 2a28b99b (Update Makefile.libretro)
+
+	#undef CPU_PC
+	#define CPU_PC pbackus
+
+	if (PAL)
+		cycles *= 15;	/* 15*4=60 */
+	else
+		cycles *= 16;	/* 16*4=64 */
+
+<<<<<<< HEAD
+	x6502_count_base = (int32_t)((uint32_t)x6502_count_base + (uint32_t)cycles);
+	end_ts = x6502_count_base > 0 ? (x6502_count_base - 1) / 48 + 1 : 0;
+
+	while ((int32_t)timestamp < end_ts) {
+=======
+	CPU_count += cycles;
+
+<<<<<<< HEAD
+	while (_count > 0) {
+>>>>>>> addf0b00 (Update Makefile.libretro)
+		int32_t temp;
+		uint8_t b1;
+=======
+	while (CPU_count > 0) {
+		int32 temp;
+		uint8 b1;
+>>>>>>> 2a28b99b (Update Makefile.libretro)
+
+		if (CPU_IRQlow) {
+			if (CPU_IRQlow & FCEU_IQRESET) {
+				CPU_PC = RdMem(0xFFFC);
+				CPU_PC |= RdMem(0xFFFD) << 8;
+				CPU_jammed = 0;
+				CPU_PI = CPU_P = I_FLAG;
+				CPU_IRQlow &= ~FCEU_IQRESET;
+			} else if (CPU_IRQlow & FCEU_IQNMI2) {
+				CPU_IRQlow &= ~FCEU_IQNMI2;
+				CPU_IRQlow |= FCEU_IQNMI;
+			} else if (CPU_IRQlow & FCEU_IQNMI) {
+				if (!CPU_jammed) {
+					ADDCYC(7);
+					PUSH(CPU_PC >> 8);
+					PUSH(CPU_PC);
+					PUSH((CPU_P & ~B_FLAG) | (U_FLAG));
+					CPU_P |= I_FLAG;
+					CPU_PC = RdMem(0xFFFA);
+					CPU_PC |= RdMem(0xFFFB) << 8;
+					CPU_IRQlow &= ~FCEU_IQNMI;
+				}
+			} else {
+				if (!(CPU_PI & I_FLAG) && !CPU_jammed) {
+					ADDCYC(7);
+					PUSH(CPU_PC >> 8);
+					PUSH(CPU_PC);
+					PUSH((CPU_P & ~B_FLAG) | (U_FLAG));
+					CPU_P |= I_FLAG;
+					CPU_PC = RdMem(0xFFFE);
+					CPU_PC |= RdMem(0xFFFF) << 8;
+				}
+			}
+<<<<<<< HEAD
+			_IRQlow &= ~(FCEU_IQTEMP);
+			if ((int32_t)timestamp >= end_ts) {
+				_PI = _P;
+=======
+			CPU_IRQlow &= ~(FCEU_IQTEMP);
+			if (CPU_count <= 0) {
+				CPU_PI = CPU_P;
+>>>>>>> addf0b00 (Update Makefile.libretro)
+				X.PC = pbackus;
+				x6502_hook_ts = hook_ts;
+				return;
+			}	/* Should increase accuracy without a
+				 * major speed hit.
+				 */
+		}
+
+		CPU_PI = CPU_P;
+		b1 = RdMem(CPU_PC);
+>>>>>>> 34a232ed (Update Makefile.libretro)
 
 		if ((int32_t)now >= run_event) {
 			if ((int32_t)now >= run_end) {
@@ -1094,6 +1424,7 @@ void X6502_Run(int32 cycles)
 		_DB = b1;
 		ADDCYC(CycTable[b1]);
 
+<<<<<<< HEAD
 		before = run_op_ts;
 		run_op_ts = now;
 		if ((int32_t)now < run_due) {
@@ -1104,6 +1435,18 @@ void X6502_Run(int32 cycles)
 				if (_IRQlow)
 					run_event = run_limit = ALWAYS;
 				loop_pc = NO_LOOP;
+=======
+<<<<<<< HEAD
+		temp = (int32_t)(timestamp - hook_ts);
+		hook_ts = timestamp;
+		if (MapIRQHook) MapIRQHook(temp);
+		if (!run_overclocked) {
+			FCEU_SoundCycles += temp;
+			if (FCEU_SoundCycles >= FCEU_SoundNext) {
+				temp = FCEU_SoundCycles;
+				FCEU_SoundCycles = 0;
+				FCEU_SoundCPUHook(temp);
+>>>>>>> 34a232ed (Update Makefile.libretro)
 			}
 		} else {
 			_DB = RunHooks(now, before, _DB, OP_START);
@@ -1115,12 +1458,47 @@ void X6502_Run(int32 cycles)
 		page = (_PC & 0x7FF) < 0x7FE ? rpage[_PC >> 11] : 0;
  execute:
 		_PC++;
+<<<<<<< HEAD
+=======
+		if (encryptOpcodes)
+			b1 = DecryptOpcode(b1);
+=======
+		temp = CPU_tcount;
+		CPU_tcount = 0;
+		if (MapIRQHook) MapIRQHook(temp);
+		if (!overclocked)
+			FCEU_SoundCPUHook(temp);
+		X.PC = pbackus;
+<<<<<<< HEAD
+		_PC++;
+<<<<<<< HEAD
+		if (encryptOpcodes == 10) b1 = b1 &~0x36 | b1 >>1 &0x12 | b1 <<1 &0x24;
+		if (encryptOpcodes == 11) {
+			if (encryptOpcodesConfig &0x02) b1 = b1 &~0x30 | b1 >>1 &0x10 | b1 <<1 &0x20;
+			if (encryptOpcodesConfig &0x40) b1 = b1 &~0xC6 | b1 >>1 &0x42 | b1 <<1 &0x84;
+		}
+		if (encryptOpcodes == 12) b1 = b1 &~0xC6 | b1 >>1 &0x42 | b1 <<1 &0x84;
+		if (encryptOpcodes == 14) b1 = b1 &~0xC0 | b1 >>1 &0x40 | b1 <<1 &0x80;
+=======
+<<<<<<< HEAD
+		if (encryptOpcodes ==12) b1 =b1 &0x39 | b1 >>1 &0x42 | b1 <<1 &0x84;
+		if (encryptOpcodes ==14) b1 =b1 &0x3F | b1 >>1 &0x40 | b1 <<1 &0x80;
+=======
+		if (encryptOpcodes ==67) b1 =b1 &0x3F | b1 >>1 &0x40 | b1 <<1 &0x80;
+=======
+		CPU_PC++;
+>>>>>>> aabd541 (Backport macro changes to X6502.c)
+>>>>>>> 8a09669 (Update Makefile.libretro)
+>>>>>>> 47cc4f25 (Update Makefile.libretro)
+>>>>>>> addf0b00 (Update Makefile.libretro)
+>>>>>>> 34a232ed (Update Makefile.libretro)
 		switch (b1) {
 			#include "ops.h"
 		}
 		run_db = _DB;
 	}
 
+<<<<<<< HEAD
 	LeaveRun(now, run_db, 0);
  left:
 	X.PC = _PC;
@@ -1130,4 +1508,20 @@ void X6502_Run(int32 cycles)
 	X.S = _S;
 	X.P = FULL_P();
 	X.mooPI = (X.P & ~I_FLAG) | (_PI & I_FLAG);
+=======
+<<<<<<< HEAD
+	#undef _PC
+	#define _PC X.PC
+	_PC = pbackus;
+	x6502_hook_ts = hook_ts;
+=======
+	#undef CPU_PC
+	#define CPU_PC X.PC
+	CPU_PC = pbackus;
+>>>>>>> addf0b00 (Update Makefile.libretro)
+	#undef RdRAM
+	#undef WrRAM
+	#undef ADDCYC
+	#define ADDCYC(x) ADDCYC_OC(x, overclocked)
+>>>>>>> 34a232ed (Update Makefile.libretro)
 }
