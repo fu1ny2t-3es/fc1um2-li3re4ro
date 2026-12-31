@@ -55,6 +55,7 @@
 
 #define PPU_status      (PPU[2])
 
+<<<<<<< HEAD
 static void FetchSpriteData(void);
 static void RefreshLine(int lastpixel);
 static void RefreshSprites(void);
@@ -76,9 +77,49 @@ static struct {
 #define ppulut2  bg.lut2
 #define bg_pairs bg.pairs
 static uint32_t ppulut3[128];
+=======
+#define V_FLIP  0x80
+#define H_FLIP  0x40
+#define SP_BACK 0x20
+>>>>>>> 4b887e30 ((ppu.c) Cleanups)
 
 #define RENDIS_SHOW_SPRITES    (rendis & 1)
 #define RENDIS_SHOW_BACKGROUND (rendis & 2)
+#define PAL(c)  ((c) + cc)
+
+#define GETLASTPIXEL    (PAL ? ((timestamp * 48 - linestartts) / 15) : ((timestamp * 48 - linestartts) >> 4))
+
+typedef struct {
+	uint8 y, no, atr, x;
+} SPR;
+
+typedef struct {
+	uint8 ca[2], atr, x;
+} SPRB;
+
+static uint32 ppulut1[256];
+static uint32 ppulut2[256];
+static uint32 ppulut3[128];
+static uint8 numsprites, SpriteBlurp;
+static int32 sphitx;
+static uint8 sphitdata;
+static uint8 *Pline, *Plinef;
+static int firsttile;
+static int linestartts;
+static int tofix = 0;
+
+/* spork the world.  Any sprites on this line? Then this will be set to 1.
+ * Needed for zapper emulation and *gasp* sprite emulation.
+ */
+static int spork = 0;
+
+static uint8 sprlinebuf[256 + 8];
+static int rendis = 0;
+
+/* Forward declarations */
+static void FetchSpriteData(void);
+static void RefreshLine(int lastpixel);
+static void Fixit1(void);
 
 static void makeppulut(void) {
 	int x;
@@ -166,8 +207,16 @@ uint8_t UPALRAM[0x03];/* for 0x4/0x8/0xC addresses in palette, the ones in
 
 /* The second set of banks is only for the background, and only with 8x16 sprites. */
 static uint8_t * MMC5BGVRAMADR(uint32_t V) {
+<<<<<<< HEAD
 	if (!Sprite16)
 		return MMC5SPRVRAMADR(V);
+=======
+	if (!Sprite16) {
+		extern uint8_t mmc5ABMode;				/* A=0, B=1 */
+		if (mmc5ABMode == 0)
+			return MMC5SPRVRAMADR(V);
+	}
+>>>>>>> 876d0765 (Update libretro_core_options.h)
 	return &MMC5BGVPage[(V) >> 10][(V)];
 }
 
@@ -476,7 +525,17 @@ static void B2004(uint32 A, uint8 V) {
 	PPUGenLatch = V;
 >>>>>>> 7fa02080 (Update libretro_core_options.h)
 	spr_lines_dirty = 1;
+<<<<<<< HEAD
 	SPRAM[PPU[3]++] = V;
+=======
+	if (PPUSPL >= 8) {
+		if (PPU[3] >= 8)
+			SPRAM[PPU[3]] = V;
+	} else
+		SPRAM[PPUSPL] = V;
+	PPU[3]++;
+	PPUSPL++;
+>>>>>>> 876d0765 (Update libretro_core_options.h)
 }
 
 <<<<<<< HEAD
@@ -585,6 +644,7 @@ static void B4014(uint32 A, uint8 V) {
 		X6502_DMW(0x2004, X6502_DMR(t + x));
 }
 
+<<<<<<< HEAD
 #define PAL(c)  ((c) + cc)
 
 
@@ -593,6 +653,9 @@ static int firsttile;
 static int tofix = 0;
 
 static void ResetRL(uint8_t *target) {
+=======
+static void ResetRL(uint8 *target) {
+>>>>>>> 4b887e30 ((ppu.c) Cleanups)
 	memset(target, 0xFF, 256);
 	if (InputScanlineHook)
 		InputScanlineHook(0, 0, 0, 0);
@@ -605,18 +668,19 @@ static void ResetRL(uint8_t *target) {
 	tofix = 1;
 }
 
+<<<<<<< HEAD
 static uint8_t sprlinebuf[256 + 8];
 /* Columns [spr_xmin, spr_xmax) of sprlinebuf that sprites drew into. */
 static int spr_xmin, spr_xmax;
 
+=======
+>>>>>>> 4b887e30 ((ppu.c) Cleanups)
 void FCEUPPU_LineUpdate(void) {
 	if (Pline) {
 		int l = GETLASTPIXEL;
 		RefreshLine(l);
 	}
 }
-
-static int rendis = 0;
 
 void FCEUI_SetRenderDisable(int sprites, int bg) {
 	if (sprites >= 0) {
@@ -629,6 +693,7 @@ void FCEUI_SetRenderDisable(int sprites, int bg) {
 	}
 }
 
+<<<<<<< HEAD
 static void CheckSpriteHit(int p);
 
 static void EndRL(void) {
@@ -639,9 +704,23 @@ static void EndRL(void) {
 	Pline = 0;
 }
 
+<<<<<<< HEAD
 /* Of the first count pixels of the line. */
 static void CheckSpriteHit(int count) {
 	int x, end;
+=======
+<<<<<<< HEAD
+=======
+static int32_t sphitx;
+static uint8_t sphitdata;
+
+=======
+>>>>>>> 4b887e30 ((ppu.c) Cleanups)
+>>>>>>> 9b9ed28c (Update libretro_core_options.h)
+static void CheckSpriteHit(int p) {
+	int l = p - 16;
+	int x;
+>>>>>>> 876d0765 (Update libretro_core_options.h)
 
 	if (sphitx == 0x100) return;
 
@@ -662,10 +741,13 @@ static void CheckSpriteHit(int count) {
 	}
 }
 
-/* spork the world.  Any sprites on this line? Then this will be set to 1.
- * Needed for zapper emulation and *gasp* sprite emulation.
- */
-static int spork = 0;
+static void EndRL(void) {
+	RefreshLine(272);
+	if (tofix && (ScreenON || SpriteON))
+		Fixit1();
+	CheckSpriteHit(272);
+	Pline = 0;
+}
 
 static uint8_t bg_pairs_pal[16];
 static uint8_t bg_fours_made;
@@ -953,13 +1035,13 @@ static void RefreshLine(int lastpixel) {
 
 		#define TOFIXNUM (272 - 0x4)
 		if (lastpixel >= TOFIXNUM && tofix) {
-			Fixit1();
+			if (ScreenON || SpriteON)
+				Fixit1();
 			tofix = 0;
 		}
 
-		if (InputScanlineHook && (lastpixel - 16) >= 0) {
+		if (InputScanlineHook && (lastpixel - 16) >= 0)
 			InputScanlineHook(Plinef, spork ? sprlinebuf : 0, linestartts, lasttile * 8 - 16);
-		}
 		return;
 	}
 
@@ -1107,13 +1189,20 @@ drawn:
 	}
 
 	if (!ScreenON) {
+<<<<<<< HEAD
 		uint32_t tem;
+=======
+>>>>>>> 4b887e30 ((ppu.c) Cleanups)
 		int tstart, tcount;
+<<<<<<< HEAD
 <<<<<<< HEAD
 		tem = Pal[0] | (Pal[0] << 8) | (Pal[0] << 16) | ((uint32_t)Pal[0] << 24);
 =======
 		tem = PALRAM[0] | (PALRAM[0] << 8) | (PALRAM[0] << 16) | (PALRAM[0] << 24);
 >>>>>>> 8b8742b5 (Update libretro_core_options.h)
+=======
+		uint32 tem = PALRAM[0] | (PALRAM[0] << 8) | (PALRAM[0] << 16) | (PALRAM[0] << 24);
+>>>>>>> a954947a (Update libretro_core_options.h)
 		tem |= 0x40404040;
 
 		tcount = lasttile - firsttile;
@@ -1127,20 +1216,21 @@ drawn:
 	}
 
 	if (lastpixel >= TOFIXNUM && tofix) {
-		Fixit1();
+		if (ScreenON || SpriteON)
+			Fixit1();
 		tofix = 0;
 	}
 
 	CheckSpriteHit(lastpixel - READ_LEAD - 1);
 
-	if (InputScanlineHook && (lastpixel - 16) >= 0) {
+	if (InputScanlineHook && (lastpixel - 16) >= 0)
 		InputScanlineHook(Plinef, spork ? sprlinebuf : 0, linestartts, lasttile * 8 - 16);
-	}
 	Pline = P;
 	firsttile = lasttile;
 }
 
 static INLINE void Fixit2(void) {
+<<<<<<< HEAD
 	if (ScreenON || SpriteON) {
 		uint32_t rad = RefreshAddr;
 		rad &= 0xFBE0;
@@ -1152,20 +1242,203 @@ static INLINE void Fixit2(void) {
 static void Fixit1(void) {
 	if (ScreenON || SpriteON) {
 		uint32_t rad = RefreshAddr;
-
-		if ((rad & 0x7000) == 0x7000) {
-			rad ^= 0x7000;
-			if ((rad & 0x3E0) == 0x3A0)
-				rad ^= 0xBA0;
-			else if ((rad & 0x3E0) == 0x3e0)
-				rad ^= 0x3e0;
-			else
-				rad += 0x20;
-		} else
-			rad += 0x1000;
-		RefreshAddr = rad;
-	}
+=======
+	uint32 rad = RefreshAddr;
+	rad &= 0xFBE0;
+	rad |= TempAddr & 0x041f;
+	RefreshAddr = rad;
 }
+
+static void Fixit1(void) {
+	uint32 rad = RefreshAddr;
+>>>>>>> 4b887e30 ((ppu.c) Cleanups)
+
+	if ((rad & 0x7000) == 0x7000) {
+		rad ^= 0x7000;
+		if ((rad & 0x3E0) == 0x3A0)
+			rad ^= 0xBA0;
+		else if ((rad & 0x3E0) == 0x3e0)
+			rad ^= 0x3e0;
+		else
+			rad += 0x20;
+	} else
+		rad += 0x1000;
+	RefreshAddr = rad;
+}
+
+static void CopySprites(uint8 *target) {
+	uint8 n = ((PPU[1] & 4) ^ 4) << 1;
+	uint8 *P = target;
+
+	if (!spork) return;
+	spork = 0;
+
+	if (RENDIS_SHOW_SPRITES) return;	/* User asked to not display sprites. */
+
+   do
+	{
+		uint32 t = *(uint32*)(sprlinebuf + n);
+
+		if (t != 0x80808080) {
+			#ifdef MSB_FIRST
+			if (!(t & 0x80000000)) {
+				if (!(t & 0x40000000) || (P[n] & 64))	/* Normal sprite || behind bg sprite */
+					P[n] = sprlinebuf[n];
+			}
+
+			if (!(t & 0x800000)) {
+				if (!(t & 0x400000) || (P[n + 1] & 64))	/* Normal sprite || behind bg sprite */
+					P[n + 1] = (sprlinebuf + 1)[n];
+			}
+
+			if (!(t & 0x8000)) {
+				if (!(t & 0x4000) || (P[n + 2] & 64))		/* Normal sprite || behind bg sprite */
+					P[n + 2] = (sprlinebuf + 2)[n];
+			}
+
+			if (!(t & 0x80)) {
+				if (!(t & 0x40) || (P[n + 3] & 64))		/* Normal sprite || behind bg sprite */
+					P[n + 3] = (sprlinebuf + 3)[n];
+			}
+			#else
+
+			if (!(t & 0x80)) {
+				if (!(t & 0x40) || (P[n] & 0x40))		/* Normal sprite || behind bg sprite */
+					P[n] = sprlinebuf[n];
+			}
+
+			if (!(t & 0x8000)) {
+				if (!(t & 0x4000) || (P[n + 1] & 0x40))		/* Normal sprite || behind bg sprite */
+					P[n + 1] = (sprlinebuf + 1)[n];
+			}
+
+			if (!(t & 0x800000)) {
+				if (!(t & 0x400000) || (P[n + 2] & 0x40))	/* Normal sprite || behind bg sprite */
+					P[n + 2] = (sprlinebuf + 2)[n];
+			}
+
+			if (!(t & 0x80000000)) {
+				if (!(t & 0x40000000) || (P[n + 3] & 0x40))	/* Normal sprite || behind bg sprite */
+					P[n + 3] = (sprlinebuf + 3)[n];
+			}
+			#endif
+		}
+      n += 4;
+	} while(n);
+}
+
+static void RefreshSprites(void) {
+	int n;
+	SPRB *spr;
+
+	spork = 0;
+	if (!numsprites) return;
+
+	FCEU_dwmemset(sprlinebuf, 0x80808080, 256);
+	numsprites--;
+	spr = (SPRB*)SPRBUF + numsprites;
+
+	for (n = numsprites; n >= 0; n--, spr--) {
+		int x = spr->x;
+		uint8 *C;
+		uint8 *VB;
+		uint32 pixdata = ppulut1[spr->ca[0]] | ppulut2[spr->ca[1]];
+		uint8 J = spr->ca[0] | spr->ca[1];
+		uint8 atr = spr->atr;
+
+		if (J) {
+			if (n == 0 && SpriteBlurp && !(PPU_status & 0x40)) {
+				sphitx = x;
+				sphitdata = J;
+				if (atr & H_FLIP)
+					sphitdata = ((J << 7) & 0x80) |
+								((J << 5) & 0x40) |
+								((J << 3) & 0x20) |
+								((J << 1) & 0x10) |
+								((J >> 1) & 0x08) |
+								((J >> 3) & 0x04) |
+								((J >> 5) & 0x02) |
+								((J >> 7) & 0x01);
+			}
+
+			C = sprlinebuf + x;
+			VB = (PALRAM + 0x10) + ((atr & 3) << 2);
+
+			if (atr & SP_BACK) {
+				if (atr & H_FLIP) {
+					if (J & 0x80) C[7] = VB[pixdata & 3] | 0x40;
+					pixdata >>= 4;
+					if (J & 0x40) C[6] = VB[pixdata & 3] | 0x40;
+					pixdata >>= 4;
+					if (J & 0x20) C[5] = VB[pixdata & 3] | 0x40;
+					pixdata >>= 4;
+					if (J & 0x10) C[4] = VB[pixdata & 3] | 0x40;
+					pixdata >>= 4;
+					if (J & 0x08) C[3] = VB[pixdata & 3] | 0x40;
+					pixdata >>= 4;
+					if (J & 0x04) C[2] = VB[pixdata & 3] | 0x40;
+					pixdata >>= 4;
+					if (J & 0x02) C[1] = VB[pixdata & 3] | 0x40;
+					pixdata >>= 4;
+					if (J & 0x01) C[0] = VB[pixdata] | 0x40;
+				} else {
+					if (J & 0x80) C[0] = VB[pixdata & 3] | 0x40;
+					pixdata >>= 4;
+					if (J & 0x40) C[1] = VB[pixdata & 3] | 0x40;
+					pixdata >>= 4;
+					if (J & 0x20) C[2] = VB[pixdata & 3] | 0x40;
+					pixdata >>= 4;
+					if (J & 0x10) C[3] = VB[pixdata & 3] | 0x40;
+					pixdata >>= 4;
+					if (J & 0x08) C[4] = VB[pixdata & 3] | 0x40;
+					pixdata >>= 4;
+					if (J & 0x04) C[5] = VB[pixdata & 3] | 0x40;
+					pixdata >>= 4;
+					if (J & 0x02) C[6] = VB[pixdata & 3] | 0x40;
+					pixdata >>= 4;
+					if (J & 0x01) C[7] = VB[pixdata] | 0x40;
+				}
+			} else {
+				if (atr & H_FLIP) {
+					if (J & 0x80) C[7] = VB[pixdata & 3];
+					pixdata >>= 4;
+					if (J & 0x40) C[6] = VB[pixdata & 3];
+					pixdata >>= 4;
+					if (J & 0x20) C[5] = VB[pixdata & 3];
+					pixdata >>= 4;
+					if (J & 0x10) C[4] = VB[pixdata & 3];
+					pixdata >>= 4;
+					if (J & 0x08) C[3] = VB[pixdata & 3];
+					pixdata >>= 4;
+					if (J & 0x04) C[2] = VB[pixdata & 3];
+					pixdata >>= 4;
+					if (J & 0x02) C[1] = VB[pixdata & 3];
+					pixdata >>= 4;
+					if (J & 0x01) C[0] = VB[pixdata];
+				} else {
+					if (J & 0x80) C[0] = VB[pixdata & 3];
+					pixdata >>= 4;
+					if (J & 0x40) C[1] = VB[pixdata & 3];
+					pixdata >>= 4;
+					if (J & 0x20) C[2] = VB[pixdata & 3];
+					pixdata >>= 4;
+					if (J & 0x10) C[3] = VB[pixdata & 3];
+					pixdata >>= 4;
+					if (J & 0x08) C[4] = VB[pixdata & 3];
+					pixdata >>= 4;
+					if (J & 0x04) C[5] = VB[pixdata & 3];
+					pixdata >>= 4;
+					if (J & 0x02) C[6] = VB[pixdata & 3];
+					pixdata >>= 4;
+					if (J & 0x01) C[7] = VB[pixdata];
+				}
+			}
+		}
+	}
+	SpriteBlurp = 0;
+	spork = 1;
+}
+
 
 void MMC5_hb(int);		/* Ugh ugh ugh. */
 
@@ -1312,10 +1585,31 @@ static int32_t PictureDone(void) {
 	if (ScreenON || SpriteON)
 		FetchSpriteData();
 
+<<<<<<< HEAD
 	if (HOOK_BY_SPRITES()) {
 		line_step = HBlankBeforeHook;
 	} else {
 		line_step = HBlankScroll;	/* Tried 65, caused problems with Slalom(maybe others) */
+=======
+	if (GameHBIRQHook && (ScreenON || SpriteON) && ((PPU[0] & 0x38) != 0x18)) {
+		X6502_Run(6);
+		if (ScreenON || SpriteON)
+			Fixit2();
+		X6502_Run(4);
+		/* A board that changes mode can take its hook away. */
+		if (GameHBIRQHook)
+			GameHBIRQHook();
+		X6502_Run(85 - 16 - 10);
+	} else {
+		X6502_Run(6);	/* Tried 65, caused problems with Slalom(maybe others) */
+		if (ScreenON || SpriteON)
+			Fixit2();
+		X6502_Run(85 - 6 - 16);
+
+		/* A semi-hack for Star Trek: 25th Anniversary */
+		if (GameHBIRQHook && (ScreenON || SpriteON) && ((PPU[0] & 0x38) != 0x18))
+			GameHBIRQHook();
+>>>>>>> 876d0765 (Update libretro_core_options.h)
 	}
 	return 6;
 }
@@ -1416,6 +1710,7 @@ static int32_t LineDone(void) {
 	return ((unsigned)scanline < totalscanlines) ? StartLine() : 0;
 }
 
+<<<<<<< HEAD
 #define V_FLIP  0x80
 #define H_FLIP  0x40
 #define SP_BACK 0x20
@@ -1428,11 +1723,15 @@ typedef struct {
 	uint8_t ca[2], atr, x;
 } SPRB;
 
+=======
+>>>>>>> 4b887e30 ((ppu.c) Cleanups)
 void FCEUI_DisableSpriteLimitation(int a) {
 	maxsprites = a ? 64 : 8;
 }
 
+<<<<<<< HEAD
 static uint8_t numsprites, SpriteBlurp;
+<<<<<<< HEAD
 static void BuildSpriteLines(uint8_t H) {
 	int i, t;
 
@@ -1474,6 +1773,7 @@ static INLINE int NextSprite(uint32_t *lo, uint32_t *hi) {
 	return -1;
 }
 
+<<<<<<< HEAD
 /* Where in the line the search for the sprites of the next one finds a ninth, which
  * takes 8 dots for each of the first eight and 2 for every other. From there it goes to
  * the next byte with each sprite by mistake, so that most of them aren't an Y. */
@@ -1497,6 +1797,12 @@ static int OverflowDot(int line) {
 	return NO_OVERFLOW;
 }
 
+=======
+=======
+=======
+>>>>>>> 4b887e30 ((ppu.c) Cleanups)
+>>>>>>> 9b9ed28c (Update libretro_core_options.h)
+>>>>>>> 876d0765 (Update libretro_core_options.h)
 static void FetchSpriteData(void) {
 <<<<<<< HEAD
 	uint8_t ns, sb;
@@ -1695,6 +2001,7 @@ static void FetchSpriteData(void) {
 	SpriteBlurp = sb;
 }
 
+<<<<<<< HEAD
 static void RefreshSprites(void) {
 	int n;
 	SPRB *spr;
@@ -1895,6 +2202,8 @@ static void CopySprites(uint8_t *target) {
 	}
 }
 
+=======
+>>>>>>> 4b887e30 ((ppu.c) Cleanups)
 void FCEUPPU_SetVideoSystem(int w) {
 	if (w) {
 		scanlines_per_frame = dendy ? 262 : 312;
