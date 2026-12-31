@@ -44,6 +44,7 @@ static const uint16_t matrix[13][2][4] =
 	{ { AK(GRAVE), AK(NUMPAD6), AK(PAUSE), AK(SPACE) },	 { AK(F9), AK(NUMPAD3), AK(DECIMAL), AK(NUMPAD0) } },
 };
 
+<<<<<<< HEAD
 SFORMAT FCEU_SuborKBState[] = {
 	{ bufit, sizeof(bufit), "SKBK" },
 	{ &ksmode, 1, "SKBM" },
@@ -51,7 +52,13 @@ SFORMAT FCEU_SuborKBState[] = {
 	{ 0 }
 };
 
+=======
+<<<<<<< HEAD
+>>>>>>> 36e0c7fc (Update Makefile.libretro)
 static void FP_FASTAPASS(1) SuborKB_Write(uint8_t v) {
+=======
+static void SuborKB_Write(uint8 v) {
+>>>>>>> f6efdc94 (Update Makefile.libretro)
 	v >>= 1;
 	if (v & 2) {
 		if ((ksmode & 1) && !(v & 1))
@@ -60,7 +67,11 @@ static void FP_FASTAPASS(1) SuborKB_Write(uint8_t v) {
 	ksmode = v;
 }
 
+<<<<<<< HEAD
 static uint8_t FP_FASTAPASS(2) SuborKB_Read(int w, uint8_t ret) {
+=======
+static uint8 SuborKB_Read(int w, uint8 ret) {
+>>>>>>> f6efdc94 (Update Makefile.libretro)
 	if (w) {
 		const uint16_t *keys = matrix[ksindex % 13][ksmode & 1];
 		int x;
@@ -79,7 +90,7 @@ static void SuborKB_Strobe(void) {
 	ksindex = 0;
 }
 
-static void FP_FASTAPASS(2) SuborKB_Update(void *data, int arg) {
+static void SuborKB_Update(void *data, int arg) {
 	memcpy(bufit + 1, data, sizeof(bufit) - 1);
 }
 

@@ -227,15 +227,20 @@ static void LoadDMCPeriod(uint8_t V) {
 		DMCPeriod = NTSCDMCTable[V];
 }
 
-static void PrepDPCM() {
+static void PrepDPCM(void) {
 	DMCAddress = 0x4000 + (DMCAddressLatch << 6);
 	DMCSize = (DMCSizeLatch << 4) + 1;
 }
 
 /* Instantaneous?  Maybe the new freq value is being calculated all of the time... */
 
+<<<<<<< HEAD
 static int FASTAPASS(2) CheckFreq(uint32_t cf, uint8_t sr) {
 	uint32_t mod;
+=======
+static int CheckFreq(uint32 cf, uint8 sr) {
+	uint32 mod;
+>>>>>>> f6efdc94 (Update Makefile.libretro)
 	if (!(sr & 0x8)) {
 		mod = cf >> (sr & 7);
 		if ((mod + cf) & 0x800)
@@ -273,9 +278,13 @@ static void SQReload(int x, uint8_t V, int counted) {
 	EnvUnits[x].reloaddec = 1;
 }
 
+<<<<<<< HEAD
 static DECLFW(Write_PSG) {
 	int counted = 0;
 
+=======
+static void Write_PSG(uint32 A, uint8 V) {
+>>>>>>> 3298ea99 (Update Makefile.libretro)
 	A &= 0x1F;
 	if (A < 0x10)
 		counted = FrameSoundBefore(A >> 2);
@@ -359,7 +368,7 @@ static DECLFW(Write_PSG) {
 	PSG[A] = V;
 }
 
-static DECLFW(Write_DMCRegs) {
+static void Write_DMCRegs(uint32 A, uint8 V) {
 	A &= 0xF;
 
 	switch (A) {
@@ -411,7 +420,7 @@ static DECLFW(Write_DMCRegs) {
 	}
 }
 
-static DECLFW(StatusWrite) {
+static void StatusWrite(uint32 A, uint8 V) {
 	int x;
 
 	SoundSync();
@@ -427,17 +436,17 @@ static DECLFW(StatusWrite) {
 	if (V & 0x10) {
 		if (!DMCSize)
 			PrepDPCM();
-	} else {
+	} else
 		DMCSize = 0;
-	}
 	SIRQStat &= ~0x80;
 	X6502_IRQEnd(FCEU_IQDPCM);
 	EnabledChannels = V & 0x1F;
 	SoundSchedule();
 }
 
-static DECLFR(StatusRead) {
+static uint8 StatusRead(uint32 A) {
 	int x;
+<<<<<<< HEAD
 	uint8_t ret;
 	int32_t now;
 
@@ -447,21 +456,33 @@ static DECLFR(StatusRead) {
 	while (fhcnt <= now)
 		FrameSoundUpdate();
 	ret = SIRQStat;
+=======
+	uint8 ret = SIRQStat;
+>>>>>>> f6efdc94 (Update Makefile.libretro)
 
 	for (x = 0; x < 4; x++) ret |= lengthcount[x] ? (1 << x) : 0;
 	if (DMCSize) ret |= 0x10;
 
+<<<<<<< HEAD
 	/* The flag is set three cycles in a row. The first is just before the lengths. */
 	if (!fcnt && !(IRQFrameMode & 0x3) && fhcnt - now <= 48)
 		ret |= 0x40;
 	else if (fcnt != 1 || now - (fhcnt - (PAL ? 8314 : 7458) * 48) > 0) {
+=======
+<<<<<<< HEAD
+	{
+>>>>>>> 3298ea99 (Update Makefile.libretro)
 		SIRQStat &= ~0x40;
 		X6502_IRQEnd(FCEU_IQFCOUNT);
 	}
+=======
+	SIRQStat &= ~0x40;
+	X6502_IRQEnd(FCEU_IQFCOUNT);
+>>>>>>> f6efdc94 (Update Makefile.libretro)
 	return ret;
 }
 
-static void FASTAPASS(1) FrameSoundStuff(int V) {
+static void FrameSoundStuff(int V) {
 	int P;
 
 	DoSQ1();
@@ -538,6 +559,7 @@ static void FASTAPASS(1) FrameSoundStuff(int V) {
 	}
 }
 
+<<<<<<< HEAD
 /* From step fcnt to the next one, in 48ths of a cycle. Lengths go at 0 and 2; the
  * 5-step mode waits longer before 0. */
 static int32_t FrameStep(void) {
@@ -549,6 +571,9 @@ static int32_t FrameStep(void) {
 }
 
 void FrameSoundUpdate(void) {
+=======
+static void FrameSoundUpdate(void) {
+>>>>>>> 3298ea99 (Update Makefile.libretro)
 	/* Linear counter:  Bit 0-6 of $4008
 	 * Length counter:  Bit 4-7 of $4003, $4007, $400b, $400f
 	 */
@@ -620,10 +645,14 @@ static INLINE void DMCDMA(int cycles) {
 	}
 }
 
+<<<<<<< HEAD
 void FASTAPASS(1) FCEU_SoundCPUHook(int cycles) {
 	int const opcode = X.DB;
 	int taken = 0;
 
+=======
+void FCEU_SoundCPUHook(int cycles) {
+>>>>>>> 3298ea99 (Update Makefile.libretro)
 	fhcnt -= cycles * 48;
 	if (fhcnt <= 0) {
 		FrameSoundUpdate();
@@ -904,9 +933,17 @@ static void RDoSQLQ(void) {
 }
 
 static void RDoTriangle(void) {
+<<<<<<< HEAD
 	uint32_t V;
 	int32_t tcout = (tristep & 0xF);
+<<<<<<< HEAD
 	uint32_t triangle_raw_period = (PSG[0xa] | ((PSG[0xb] & 7) << 8));
+=======
+=======
+	uint32 V;
+	int32 tcout = (tristep & 0xF);
+>>>>>>> f6efdc94 (Update Makefile.libretro)
+>>>>>>> b8ff1677 (Update Makefile.libretro)
 	if (!(tristep & 0x10)) tcout ^= 0xF;
 	tcout = (tcout * 3) << 16;	/* (tcout<<1); */
 
@@ -927,11 +964,6 @@ static void RDoTriangle(void) {
 			*start += (tcout / 256 * FSettings.TriangleVolume) & (~0xFFFF);  /* TODO OPTIMIZE ME */
 			start++;
 		}
-
-		/* cout = (tcout / 256 * FSettings.TriangleVolume) & (~0xFFFF);
-		for(V = ChannelBC[2]; V < SOUNDTS; V++)
-			WaveHi[V] += cout; */
-
 	} else {
 		/* Spans between steps of the wave go into the mix at once. */
 		for (V = ChannelBC[2]; V < SOUNDTS; ) {
@@ -1123,8 +1155,15 @@ static void RDoNoise(void) {
 	ChannelBC[3] = SOUNDTS;
 }
 
+<<<<<<< HEAD
 static DECLFW(Write_IRQFM) {
+<<<<<<< HEAD
 	SoundSync();
+=======
+=======
+static void Write_IRQFM(uint32 A, uint8 V) {
+>>>>>>> f6efdc94 (Update Makefile.libretro)
+>>>>>>> b104114c (Update Makefile.libretro)
 	V = (V & 0xC0) >> 6;
 	IRQFrameMode = V;
 	fcnt = 0;
@@ -1224,11 +1263,11 @@ int FlushEmulateSound(void) {
 			Wave[0] = Wave[(end >> 4)];
 		Wave[end >> 4] = 0;
 	}
- nosoundo:
 
-	if (FSettings.soundq >= 1) {
+ nosoundo:
+	if (FSettings.soundq >= 1)
 		soundtsoffs = left;
-	} else {
+	else {
 		for (x = 0; x < 5; x++)
 			ChannelBC[x] = end & 0xF;
 		soundtsoffs = (soundtsinc * (end & 0xF)) >> 16;
@@ -1449,12 +1488,17 @@ void FCEUI_Sound(int Rate) {
 	SetSoundVariables();
 }
 
+<<<<<<< HEAD
 void FCEUI_SetLowPass(int q) {
 	/* Not from where it stood when it was last on. */
 	if (q != FSettings.lowpass)
 		sexyfilter2_acc = 0;
 	FSettings.lowpass = q;
 }
+=======
+void FCEUI_SetLowPass(int q) { FSettings.lowpass = q; }
+void FCEUI_SetSoundVolume(uint32 volume) { FSettings.SoundVolume = volume; }
+>>>>>>> 36e0c7fc (Update Makefile.libretro)
 
 void FCEUI_RemoveTriangleNoise(int d) {
 	FSettings.RemoveTriangleNoise = d ? 1 : 0;
@@ -1469,6 +1513,7 @@ void FCEUI_SetSoundQuality(int quality) {
 	SetSoundVariables();
 }
 
+<<<<<<< HEAD
 void FCEUI_SetSoundVolume(uint32_t volume) {
 	FSettings.SoundVolume = volume;
 }
@@ -1490,10 +1535,15 @@ int32_t GetExpOutput(int channel, int32_t in) {
 }
 
 
+<<<<<<< HEAD
 /* Read from older states only. */
 #define NO_OLD_ACC ((int64_t)1 << 62)
 static int64_t old_acc[3] = { NO_OLD_ACC, NO_OLD_ACC, NO_OLD_ACC };
 
+=======
+=======
+>>>>>>> f6efdc94 (Update Makefile.libretro)
+>>>>>>> 36e0c7fc (Update Makefile.libretro)
 SFORMAT FCEUSND_STATEINFO[] = {
 	{ &fhcnt, 4 | FCEUSTATE_RLSB, "FHCN" },
 	{ &fcnt_state, 1, "FCNT" },
@@ -1593,9 +1643,13 @@ SFORMAT FCEUSND_STATEINFO[] = {
 	{ 0 }
 };
 
+<<<<<<< HEAD
 void FCEUSND_SaveState(void) {
 	fcnt_state = (IRQFrameMode & 0x2) ? fcnt : (fcnt - 1) & 3;
 }
+=======
+void FCEUSND_SaveState(void) { }
+>>>>>>> 3298ea99 (Update Makefile.libretro)
 
 /* The most a low-quality channel's accumulator is set to. */
 #define MAX_LQ_ACC ((int32_t)4096 << 17)
@@ -1654,6 +1708,7 @@ void FCEUSND_LoadState(int version) {
 	sexyfilter2_acc = BOUND(sexyfilter2_acc, (int64_t)1 << 46);
 
 	/* minimal validation */
+<<<<<<< HEAD
 	/* A frame's cycles on top of these must fit WaveHi. */
 	if (soundtsoffs > 2048 || sound_timestamp > 2048)
 	{
@@ -1666,11 +1721,19 @@ void FCEUSND_LoadState(int version) {
 	else if (FSettings.soundq == 1 && soundtsoffs > 485)
 		soundtsoffs = 485;
 	for (i = 0; i < 5; i++)
+=======
+	if (FSettings.soundq == 2)
+>>>>>>> 36e0c7fc (Update Makefile.libretro)
 	{
+<<<<<<< HEAD
 		uint32_t BC_max = 15;
 
 		if (FSettings.soundq == 2)
+=======
+		for (i = 0; i < 5; i++)
+>>>>>>> f6efdc94 (Update Makefile.libretro)
 		{
+<<<<<<< HEAD
 			BC_max = 1025;
 		}
 		else if (FSettings.soundq == 1)
@@ -1685,6 +1748,10 @@ void FCEUSND_LoadState(int version) {
 		if (/* ChannelBC[i] < 0 || */ ChannelBC[i] > BC_max)
 		{
 			ChannelBC[i] = 0;
+=======
+			if (ChannelBC[i] > 1025)
+				ChannelBC[i] = 0;
+>>>>>>> 36e0c7fc (Update Makefile.libretro)
 		}
 		/* What is before the offset is history, not mixed any more. */
 		if (FSettings.soundq >= 1 && ChannelBC[i] < soundtsoffs)
@@ -1692,6 +1759,7 @@ void FCEUSND_LoadState(int version) {
 			ChannelBC[i] = soundtsoffs;
 		}
 	}
+<<<<<<< HEAD
 	/* Expansion sound is filled up to the same point. */
 	if (GameExpSound.HiSync)
 		GameExpSound.HiSync(ChannelBC[0]);
@@ -1706,17 +1774,54 @@ void FCEUSND_LoadState(int version) {
 		{
 			wlcount[i] = longest[i];
 		}
+=======
+	else if (FSettings.soundq == 1)
+	{
+		for (i = 0; i < 5; i++)
+		{
+			if (ChannelBC[i] > 485)
+				ChannelBC[i] = 0;
+		}
+	}
+	else
+	{
+		for (i = 0; i < 5; i++)
+		{
+			if (ChannelBC[i] > 15)
+				ChannelBC[i] = 0;
+		}
+	}
+
+	for (i = 0; i < 4; i++)
+	{
+		if (wlcount[i] < 0 || wlcount[i] > 2048)
+			wlcount[i] = 2048;
+>>>>>>> 36e0c7fc (Update Makefile.libretro)
 	}
 	for (i = 0; i < 2; i++)
 	{
 		if (RectDutyCount[i] < 0 || RectDutyCount[i] > 7)
-		{
 			RectDutyCount[i] = 7;
+<<<<<<< HEAD
 		}
 		if (sqacc[i] < 0 || sqacc[i] > MAX_LQ_ACC)
 		{
 			sqacc[i] = 0;
 		}
+=======
+	}
+
+	if (soundtsoffs + sound_timestamp >= soundtsinc)
+	{
+		soundtsoffs = 0;
+		x6502_sound_lag = timestamp;
+	}
+	if (tristep > 32)
+		tristep &= 0x1F;
+<<<<<<< HEAD
+>>>>>>> 36e0c7fc (Update Makefile.libretro)
 	}
 	SoundSchedule();
+=======
+>>>>>>> b104114c (Update Makefile.libretro)
 }

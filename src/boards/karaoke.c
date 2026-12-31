@@ -23,39 +23,48 @@
 extern uint32_t ROM_size;
 static uint8_t latche;
 
+<<<<<<< HEAD
 static void Sync(void) {
 	if (latche & 0x10)
 		setprg16(0x8000, latche & 7);
 	else /* the expansion ROM, or the last bank without it */
 		setprg16(0x8000, ROM_size > 8 ? (latche & 7) | 8 : 7);
 	setmirror(latche & 0x20 ? MI_H : MI_V);
+=======
+static void M188Sync(void) {
+	if (latche) {
+		if (latche & 0x10)
+			setprg16(0x8000, (latche & 7));
+		else
+			setprg16(0x8000, (latche & 7) | 8);
+	} else
+		setprg16(0x8000, 7 + (ROM_size >> 4));
+>>>>>>> 36e0c7fc (Update Makefile.libretro)
 }
 
-static DECLFW(M188Write) {
+static void M188Write(uint32 A, uint8 V) {
 	latche = V;
-	Sync();
+	M188Sync();
 }
 
-static DECLFR(ExtDev) {
-	return(3);
-}
+static uint8 M188ExtDev(uint32 A) { return 3; }
 
-static void Power(void) {
+static void M188Power(void) {
 	latche = 0;
-	Sync();
+	M188Sync();
 	setchr8(0);
 	setprg16(0xc000, 0x7);
-	SetReadHandler(0x6000, 0x7FFF, ExtDev);
+	SetReadHandler(0x6000, 0x7FFF, M188ExtDev);
 	SetReadHandler(0x8000, 0xFFFF, CartBR);
 	SetWriteHandler(0x8000, 0xFFFF, M188Write);
 }
 
-static void StateRestore(int version) {
-	Sync();
+static void M188StateRestore(int version) {
+	M188Sync();
 }
 
 void Mapper188_Init(CartInfo *info) {
-	info->Power = Power;
-	GameStateRestore = StateRestore;
+	info->Power = M188Power;
+	GameStateRestore = M188StateRestore;
 	AddExState(&latche, 1, 0, "LATC");
 }
