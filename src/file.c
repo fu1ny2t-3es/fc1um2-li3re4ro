@@ -30,6 +30,59 @@
 #include "fceu.h"
 #include "file.h"
 #include "fceu-endian.h"
+<<<<<<< HEAD
+=======
+#include "fceu-memory.h"
+#include "driver.h"
+#include "general.h"
+
+static MEMWRAP *MakeMemWrap(RFILE *tz)
+{
+   MEMWRAP *tmp = NULL;
+   int64_t fsize;
+
+   filestream_seek(tz, 0, RETRO_VFS_SEEK_POSITION_END);
+   fsize = filestream_tell(tz);
+   filestream_seek(tz, 0, RETRO_VFS_SEEK_POSITION_START);
+   /* filestream_tell may return -1 on failure; reject before passing the
+    * value (cast to a huge unsigned size) to malloc. */
+   if (fsize < 0)
+      return NULL;
+
+   if (!(tmp = (MEMWRAP*)FCEU_malloc(sizeof(MEMWRAP))))
+      return NULL;
+   tmp->location = 0;
+   tmp->size     = (size_t)fsize;
+
+   if (tmp->size && !(tmp->data_int = (uint8_t*)FCEU_malloc(tmp->size)))
+   {
+      free(tmp);
+      tmp = NULL;
+      return NULL;
+   }
+
+   if (tmp->size)
+      filestream_read(tz, tmp->data_int, tmp->size);
+   tmp->data = tmp->data_int;
+
+   return tmp;
+}
+
+static MEMWRAP *MakeMemWrapBuffer(const uint8_t *buffer, size_t bufsize)
+{
+   MEMWRAP *tmp = (MEMWRAP*)FCEU_malloc(sizeof(MEMWRAP));
+
+   if (!tmp)
+      return NULL;
+
+   tmp->location = 0;
+   tmp->size     = bufsize;
+   tmp->data_int = NULL;
+   tmp->data     = buffer;
+
+   return tmp;
+}
+>>>>>>> 2d3695c3 (Update libretro.c)
 
 FCEUFILE * FCEU_fopen(const char *path, const uint8_t *buffer, size_t bufsize)
 {
@@ -89,8 +142,15 @@ static uint32_t ReadBytes(void *ptr, uint32_t len, FCEUFILE *fp)
    else if (len)
       memcpy(ptr, fp->data + fp->location, len);
 
+<<<<<<< HEAD
    fp->location += len;
    return len;
+=======
+   free(fp);
+   fp = NULL;
+
+   return 1;
+>>>>>>> 2d3695c3 (Update libretro.c)
 }
 
 uint64_t FCEU_fread(void *ptr, size_t element_size, size_t nmemb, FCEUFILE *fp)
@@ -148,12 +208,16 @@ int FCEU_fgetc(FCEUFILE *fp)
    return ReadBytes(&byte, 1, fp) ? byte : EOF;
 }
 
+<<<<<<< HEAD
 uint64_t FCEU_ftell(FCEUFILE *fp)
 {
    return fp->location;
 }
 
 uint64_t FCEU_fgetsize(FCEUFILE *fp)
+=======
+uint64 FCEU_fgetsize(FCEUFILE *fp)
+>>>>>>> 74114ad0 (Update libretro.c)
 {
    return fp->size;
 }

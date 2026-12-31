@@ -43,7 +43,7 @@ static void Sync(void) {
 	setchr8(type & 1 ? 0 : reg);
 }
 
-static DECLFW(M108Write) {
+static void M108Write(uint32 A, uint8 V) {
 	reg = V;
 	Sync();
 }
@@ -55,9 +55,7 @@ static void M108Power(void) {
 	SetWriteHandler(type == 1 ? 0xF000 : type == 2 ? 0xE000 : 0x8000, 0xFFFF, M108Write);
 }
 
-static void StateRestore(int version) {
-	Sync();
-}
+static void StateRestore(int version) { Sync(); }
 
 void Mapper108_Init(CartInfo *info) {
 	type = info->submapper;

@@ -44,13 +44,18 @@ static void Sync(void) {
 	setmirror(((mode >> 4) & 1) ^ 1);
 }
 
+<<<<<<< HEAD
 static DECLFW(M403Write4) {
 	if ((A & 3) < 3)
 		reg[A & 3] = V;
+=======
+static void M403Write4(uint32 A, uint8 V) {
+	reg[A & 3] = V;
+>>>>>>> 2d3695c3 (Update libretro.c)
 	Sync();
 }
 
-static DECLFW(M403Write8) {
+static void M403Write8(uint32 A, uint8 V) {
 	if (reg[2] & 4) {
 		reg[1] = V;
 		Sync();
