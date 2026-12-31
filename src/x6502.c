@@ -1403,6 +1403,7 @@ void X6502_Run(int32 cycles)
 {
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 	uint8_t *const ram = RAM;
 	uint32_t now = timestamp;
 	uint32_t nz;
@@ -1419,6 +1420,8 @@ void X6502_Run(int32 cycles)
 =======
 =======
 >>>>>>> 8b63020d (Update Makefile.libretro)
+=======
+>>>>>>> 34b83280 (Update Makefile.libretro)
 	#define RdRAM RdMemNorm
 	#define WrRAM WrMemNorm
 	#define RdMem RdMemNorm
@@ -1491,6 +1494,9 @@ void X6502_Run(int32 cycles)
 =======
 >>>>>>> e2320656 ((X6502) Further cleanups)
 	if (PAL)
+=======
+	if (isPAL)
+>>>>>>> bf9e0b00 (Update Makefile.libretro)
 		cycles *= 15;	/* 15*4=60 */
 	else
 		cycles *= 16;	/* 16*4=64 */
