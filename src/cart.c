@@ -88,12 +88,26 @@ static uint8 geniech[3];
 static uint32 genieaddr[3];
 >>>>>>> f6efdc94 (Update Makefile.libretro)
 
+<<<<<<< HEAD
 /* What a page with nothing mapped reads as, unless its handler returns
  * the open bus. */
 static uint8_t unmapped[2048];
 
+=======
+<<<<<<< HEAD
+>>>>>>> 59383521 (Update Makefile.libretro)
 static INLINE void setpageptr(int s, uint32_t A, uint8_t *p, int ram) {
 	uint32_t AB = A >> 11;
+=======
+static uint8 *GENIEROM = 0;
+
+static readfunc GenieBackup[3];
+
+static int mirrorhard = 0;
+
+static INLINE void setpageptr(int s, uint32 A, uint8 *p, int ram) {
+	uint32 AB = A >> 11;
+>>>>>>> 0b195dfd (src/cart.c - turn some functions static)
 	int x;
 
 	if (p)
@@ -110,6 +124,7 @@ static INLINE void setpageptr(int s, uint32_t A, uint8_t *p, int ram) {
 		}
 }
 
+<<<<<<< HEAD
 int CartPageUnmapped(int page) {
 	return Page[page] + (page << 11) == unmapped;
 }
@@ -118,9 +133,15 @@ int CartPageIsRAM(int page) {
 	return PRGIsRAM[page];
 }
 
+=======
+<<<<<<< HEAD
+>>>>>>> d479d894 (Update Makefile.libretro)
 static uint8_t nothing[8192];
+=======
+>>>>>>> 0b195dfd (src/cart.c - turn some functions static)
 void ResetCartMapping(void) {
 	int x;
+	static uint8 nothing[8192];
 
 	for (x = 0; x < 32; x++) {
 		Page[x] = nothing - x * 2048;
@@ -479,8 +500,11 @@ void setntamem(uint8 * p, int ram, uint32 b) {
 		PPUNTARAM |= 1 << b;
 }
 
+<<<<<<< HEAD
 static int mirrorhard = 0;
 uint8_t *CartFourScreenRAM = NULL;
+=======
+>>>>>>> 59383521 (Update Makefile.libretro)
 void setmirrorw(int a, int b, int c, int d) {
 	FCEUPPU_LineUpdate();
 	vnapage[0] = NTARAM + a * 0x400;
@@ -527,9 +551,63 @@ void SetupCartMirroring(int m, int hard, uint8_t *extra) {
 	mirrorhard = hard;
 }
 
+<<<<<<< HEAD
 static uint8_t *GENIEROM = 0;
+=======
+static uint8 GenieFix1(uint32 A) {
+	uint8 r = GenieBackup[0](A);
 
-void FixGenieMap(void);
+	if ((modcon >> 1) & 1)	/* No check */
+		return genieval[0];
+	else if (r == geniech[0])
+		return genieval[0];
+
+	return r;
+}
+
+static uint8 GenieFix2(uint32 A) {
+	uint8 r = GenieBackup[1](A);
+
+	if ((modcon >> 2) & 1)	/* No check */
+		return genieval[1];
+	else if (r == geniech[1])
+		return genieval[1];
+
+	return r;
+}
+
+static uint8 GenieFix3(uint32 A) {
+	uint8 r = GenieBackup[2](A);
+
+	if ((modcon >> 3) & 1)	/* No check */
+		return genieval[2];
+	else if (r == geniech[2])
+		return genieval[2];
+
+	return r;
+}
+
+
+
+static void FixGenieMap(void) {
+	int x;
+
+	geniestage = 2;
+
+	for (x = 0; x < 8; x++)
+		VPage[x] = VPageG[x];
+
+	VPageR = VPage;
+	FlushGenieRW();
+	for (x = 0; x < 3; x++)
+		if ((modcon >> (4 + x)) & 1) {
+			readfunc tmp[3] = { GenieFix1, GenieFix2, GenieFix3 };
+			GenieBackup[x] = GetReadHandler(genieaddr[x]);
+			SetReadHandler(genieaddr[x], genieaddr[x], tmp[x]);
+		}
+}
+>>>>>>> 0b195dfd (src/cart.c - turn some functions static)
+
 
 /* Called when a game(file) is opened successfully. */
 void FCEU_OpenGenie(void) {
@@ -635,6 +713,7 @@ static void GenieWrite(uint32 A, uint8 V) {
 	}
 }
 
+<<<<<<< HEAD
 static readfunc GenieBackup[3];
 
 <<<<<<< HEAD
@@ -704,6 +783,8 @@ void FixGenieMap(void) {
 		}
 }
 
+=======
+>>>>>>> 0b195dfd (src/cart.c - turn some functions static)
 void FCEU_GeniePower(void) {
 	uint32_t x;
 
