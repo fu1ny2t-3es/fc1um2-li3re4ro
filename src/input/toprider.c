@@ -49,6 +49,7 @@ static uint8 Read(int w, uint8 ret) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 static void FP_FASTAPASS(1) Write(uint8_t V) {
 	bs = bss;
 }
@@ -57,6 +58,11 @@ static void FP_FASTAPASS(2) Update(void *data, int arg) {
 	bss = *(uint8_t*)data;
 =======
 static void Write(uint8 V) { bs = bss; }
+=======
+static void Write(uint8 V) {
+	bs = bss;
+}
+>>>>>>> f6dccad9 (Update libretro_core_options.h)
 
 static void Update(void *data, int arg) {
 	bss = *(uint8*)data;
@@ -68,6 +74,7 @@ static void Update(void *data, int arg) {
 static INPUTCFC TopRider = { Read, Write, 0, Update, 0, 0 };
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 INPUTCFC *FCEU_InitTopRider(void) {
 	bs = bss = boop = 0;
 	return(&TopRider);
@@ -76,3 +83,9 @@ INPUTCFC *FCEU_InitTopRider(void) {
 =======
 INPUTCFC *FCEU_InitTopRider(void) { return(&TopRider); }
 >>>>>>> 8b8742b5 (Update libretro_core_options.h)
+=======
+INPUTCFC *FCEU_InitTopRider(void) {
+	return(&TopRider);
+}
+
+>>>>>>> 5a7e845f (Update libretro_core_options.h)

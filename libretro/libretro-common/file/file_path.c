@@ -72,10 +72,27 @@
 size_t strftime_am_pm(char *s, size_t len, const char* format,
       const void *ptr)
 {
+<<<<<<< HEAD
    /* The host's LC_TIME is taken once: setting it on every call cost a
     * locale reload each time and raced every other thread's strftime */
    static retro_atomic_int_t strftime_locale_set =
          RETRO_ATOMIC_INT_INITIALIZER(0);
+=======
+<<<<<<< HEAD
+   size_t _len              = 0;
+#if !(defined(__linux__) && !defined(ANDROID))
+   char *local              = NULL;
+#endif
+=======
+<<<<<<< HEAD
+   char *local = NULL;
+=======
+#if !(defined(__linux__) && !defined(ANDROID))
+   char *local = NULL;
+#endif
+>>>>>>> 95b25f9 (Update libretro_core_options.h)
+>>>>>>> 10657cc2 (Update libretro_core_options.h)
+>>>>>>> 5a7e845f (Update libretro_core_options.h)
    const struct tm *timeptr = (const struct tm*)ptr;
    size_t _len;
 #if defined(_WIN32) && !defined(_XBOX) && !defined(UNICODE)

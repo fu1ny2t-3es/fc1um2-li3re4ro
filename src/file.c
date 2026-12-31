@@ -36,6 +36,7 @@
 #include "driver.h"
 #include "general.h"
 
+<<<<<<< HEAD
 static MEMWRAP *MakeMemWrap(RFILE *tz)
 {
    MEMWRAP *tmp = NULL;
@@ -98,6 +99,7 @@ FCEUFILE * FCEU_fopen(const char *path, const uint8_t *buffer, size_t bufsize)
                RETRO_VFS_FILE_ACCESS_HINT_NONE);
       if (!stream)
          return NULL;
+<<<<<<< HEAD
       size = filestream_get_size(stream);
    }
 
@@ -114,9 +116,92 @@ FCEUFILE * FCEU_fopen(const char *path, const uint8_t *buffer, size_t bufsize)
    fceufp->data     = buffer;
    fceufp->size     = (uint32_t)size;
    fceufp->location = 0;
+=======
+      }
+
+      fceufp->fp = MakeMemWrap(t);
+      filestream_close(t);
+      if (!fceufp->fp)
+      {
+         free(fceufp);
+         return NULL;
+      }
+=======
+static MEMWRAP *MakeMemWrap(RFILE *tz) {
+	MEMWRAP *tmp = NULL;
+
+	if (!(tmp = (MEMWRAP *)FCEU_malloc(sizeof(MEMWRAP)))) {
+		goto doret;
+   }
+	tmp->location = 0;
+
+	filestream_seek(tz, 0, RETRO_VFS_SEEK_POSITION_END);
+	tmp->size = filestream_tell(tz);
+	filestream_seek(tz, 0, RETRO_VFS_SEEK_POSITION_START);
+
+	if (!(tmp->data_int = (uint8 *)FCEU_malloc(tmp->size))) {
+		free(tmp);
+		tmp = NULL;
+		goto doret;
+	}
+
+	filestream_read(tz, tmp->data_int, tmp->size);
+	tmp->data = tmp->data_int;
+
+doret:
+	return tmp;
+}
+
+static MEMWRAP *MakeMemWrapBuffer(const uint8 *buffer, size_t bufsize) {
+	MEMWRAP *tmp = (MEMWRAP *)FCEU_malloc(sizeof(MEMWRAP));
+
+	if (!tmp) {
+		return NULL;
+   }
+
+	tmp->location = 0;
+	tmp->size = bufsize;
+	tmp->data_int = NULL;
+	tmp->data = buffer;
+
+	return tmp;
+}
+
+FCEUFILE *FCEU_fopen(const char *path, const uint8 *buffer, size_t bufsize) {
+	FCEUFILE *fceufp = (FCEUFILE *)malloc(sizeof(FCEUFILE));
+   RFILE *t = NULL;
+
+   if (!fceufp) {
+      return NULL;
+   }
+
+	if (buffer) {
+		fceufp->fp = MakeMemWrapBuffer(buffer, bufsize);
+      if (!fceufp->fp) {
+         free(fceufp);
+         return NULL;
+      }
+      return fceufp;
+>>>>>>> f6dccad9 (Update libretro_core_options.h)
+   }
+
+   if (!string_is_empty(path) && path_is_valid(path)) {
+	  t = filestream_open(path, RETRO_VFS_FILE_ACCESS_READ, RETRO_VFS_FILE_ACCESS_HINT_NONE);
+   }
+
+   if (!t) {
+	  free(fceufp);
+	  return NULL;
+   }
+
+   fceufp->fp = MakeMemWrap(t);
+   filestream_close(t);
+
+>>>>>>> 5a7e845f (Update libretro_core_options.h)
    return fceufp;
 }
 
+<<<<<<< HEAD
 int FCEU_fclose(FCEUFILE *fp)
 {
    if (!fp)
@@ -164,14 +249,46 @@ uint8_t *FCEU_ReadChip(FCEUFILE *fp, uint32_t size, uint32_t chip, uint32_t *got
 
    if (!data)
    {
+<<<<<<< HEAD
       FCEU_PrintError("Error allocating memory!");
       return NULL;
    }
    *got = ReadBytes(data, size, fp);
    memset(data + *got, 0xFF, chip - *got);
    return data;
+=======
+      int64_t ak = fp->fp->size - fp->fp->location;
+
+      memcpy((uint8_t*)ptr, fp->fp->data + fp->fp->location, ak);
+
+      fp->fp->location = fp->fp->size;
+
+      return (ak / element_size);
+=======
+int FCEU_fclose(FCEUFILE *fp) {
+	if (!fp) {
+		return 0;
+>>>>>>> f6dccad9 (Update libretro_core_options.h)
+   }
+
+	if (fp->fp) {
+		if (fp->fp->data_int) {
+			free(fp->fp->data_int);
+      }
+		fp->fp->data_int = NULL;
+
+		free(fp->fp);
+	}
+	fp->fp = NULL;
+
+	free(fp);
+	fp = NULL;
+
+	return 1;
+>>>>>>> 5a7e845f (Update libretro_core_options.h)
 }
 
+<<<<<<< HEAD
 int FCEU_fseek(FCEUFILE *fp, long offset, int whence)
 {
    int64_t target = offset;
@@ -181,6 +298,7 @@ int FCEU_fseek(FCEUFILE *fp, long offset, int whence)
    else if (target >= fp->size)
       return -1;
 
+<<<<<<< HEAD
    if (target < 0 || target > fp->size)
       return -1;
    if (fp->stream && filestream_seek(fp->stream, target,
@@ -189,8 +307,33 @@ int FCEU_fseek(FCEUFILE *fp, long offset, int whence)
 
    fp->location = (uint32_t)target;
    return 0;
+=======
+         fp->fp->location += offset;
+         break;
+=======
+uint64 FCEU_fread(void *ptr, size_t element_size, size_t nmemb, FCEUFILE *fp) {
+	uint32_t total = nmemb * element_size;
+
+	if (fp->fp->location >= fp->fp->size) {
+		return 0;
+>>>>>>> cd3c2d68 (Update libretro_core_options.h)
+   }
+
+	if ((fp->fp->location + total) > fp->fp->size) {
+		int64_t ak = fp->fp->size - fp->fp->location;
+
+		memcpy((uint8_t *)ptr, fp->fp->data + fp->fp->location, ak);
+		fp->fp->location = fp->fp->size;
+		return (ak / element_size);
+	}
+
+	memcpy((uint8_t *)ptr, fp->fp->data + fp->fp->location, total);
+	fp->fp->location += total;
+	return nmemb;
+>>>>>>> 5a7e845f (Update libretro_core_options.h)
 }
 
+<<<<<<< HEAD
 int FCEU_read32le(uint32_t *Bufo, FCEUFILE *fp)
 {
    uint8_t bytes[4];
@@ -200,14 +343,43 @@ int FCEU_read32le(uint32_t *Bufo, FCEUFILE *fp)
 
    *Bufo = FCEU_de32lsb(bytes);
    return 1;
+=======
+int FCEU_fseek(FCEUFILE *fp, long offset, int whence) {
+	switch (whence) {
+	case SEEK_SET:
+		if (offset >= fp->fp->size) {
+			return -1;
+      }
+		fp->fp->location = offset;
+		break;
+	case SEEK_CUR:
+		if ((offset + fp->fp->location) > fp->fp->size) {
+			return -1;
+      }
+		fp->fp->location += offset;
+		break;
+	}
+	return 0;
+>>>>>>> f6dccad9 (Update libretro_core_options.h)
 }
 
+<<<<<<< HEAD
 int FCEU_fgetc(FCEUFILE *fp)
 {
    uint8_t byte;
    return ReadBytes(&byte, 1, fp) ? byte : EOF;
+=======
+int FCEU_read32le(uint32 *Bufo, FCEUFILE *fp) {
+	if ((fp->fp->location + 4) > fp->fp->size) {
+		return 0;
+   }
+	*Bufo = FCEU_de32lsb(fp->fp->data + fp->fp->location);
+	fp->fp->location += 4;
+	return 1;
+>>>>>>> 5a7e845f (Update libretro_core_options.h)
 }
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 uint64_t FCEU_ftell(FCEUFILE *fp)
 {
@@ -219,5 +391,24 @@ uint64_t FCEU_fgetsize(FCEUFILE *fp)
 uint64 FCEU_fgetsize(FCEUFILE *fp)
 >>>>>>> 3cd7a223 (Update libretro_core_options.h)
 {
+<<<<<<< HEAD
    return fp->size;
+=======
+   return fp->fp->size;
+=======
+int FCEU_fgetc(FCEUFILE *fp) {
+	if (fp->fp->location < fp->fp->size) {
+		return fp->fp->data[fp->fp->location++];
+   }
+	return EOF;
+}
+
+uint64 FCEU_ftell(FCEUFILE *fp) {
+	return fp->fp->location;
+}
+
+uint64 FCEU_fgetsize(FCEUFILE *fp) {
+	return fp->fp->size;
+>>>>>>> f6dccad9 (Update libretro_core_options.h)
+>>>>>>> 5a7e845f (Update libretro_core_options.h)
 }

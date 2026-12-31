@@ -22,8 +22,11 @@
 #include "share.h"
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 static uint8_t seq, ptr, bit, cnt, have;
 =======
+=======
+>>>>>>> 5a7e845f (Update libretro_core_options.h)
 <<<<<<< HEAD
 static int seq, ptr, bit, cnt, have;
 >>>>>>> 8b8742b5 (Update libretro_core_options.h)
@@ -49,6 +52,13 @@ static uint8 BWorld_Read(int w, uint8 ret) {
 	static int cnt;
 	static int bit;
 >>>>>>> 3cd7a223 (Update libretro_core_options.h)
+=======
+static int seq, ptr, bit, cnt, have;
+static uint8 bdata[20];
+
+
+static uint8 Read(int w, uint8 ret) {
+>>>>>>> f6dccad9 (Update libretro_core_options.h)
 	if (w && have) {
 		switch (seq) {
 		case 0: seq++; ptr = 0; ret |= 0x4; break;
@@ -67,6 +77,7 @@ static uint8 BWorld_Read(int w, uint8 ret) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 static void FP_FASTAPASS(1) Write(uint8_t V) {
 }
 
@@ -77,8 +88,12 @@ static void FP_FASTAPASS(2) Update(void *data, int arg) {
 		*(uint8_t*)data = 0;
 =======
 static void BWorld_Write(uint8 V) { }
+=======
+static void Write(uint8 V) {
+}
+>>>>>>> f6dccad9 (Update libretro_core_options.h)
 
-static void BWorld_Update(void *data, int arg) {
+static void Update(void *data, int arg) {
 	if (*(uint8*)data) {
 		*(uint8*)data = 0;
 >>>>>>> 3cd7a223 (Update libretro_core_options.h)
@@ -97,6 +112,7 @@ static void BWorld_Update(void *data, int arg) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 static INPUTCFC BarcodeWorld = { Read, Write, 0, Update, 0, 0 };
 
 INPUTCFC *FCEU_InitBarcodeWorld(void) {
@@ -106,5 +122,11 @@ INPUTCFC *FCEU_InitBarcodeWorld(void) {
 =======
 static INPUTCFC BarcodeWorld = { BWorld_Read, BWorld_Write, 0, BWorld_Update, 0, 0 };
 >>>>>>> 8b8742b5 (Update libretro_core_options.h)
+=======
+static INPUTCFC BarcodeWorld = { Read, Write, 0, Update, 0, 0 };
 
-INPUTCFC *FCEU_InitBarcodeWorld(void) { return(&BarcodeWorld); }
+INPUTCFC *FCEU_InitBarcodeWorld(void) {
+	return(&BarcodeWorld);
+}
+>>>>>>> 5a7e845f (Update libretro_core_options.h)
+
