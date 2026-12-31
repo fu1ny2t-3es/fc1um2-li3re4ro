@@ -44,11 +44,12 @@ static void Sync(void) {
 	setprg16(0xc000, ~0);
 }
 
-static void M168Write(uint32 A, uint8 V) {
+static DECLFW(M168Write) {
 	reg = V;
 	Sync();
 }
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 /* The high bit of a counter of 2048 cycles is the interrupt. */
 static DECLFW(M168WriteIRQ) {
@@ -74,6 +75,9 @@ static DECLFW(M168Dummy) {
 =======
 static void M168Dummy(uint32 A, uint8 V) { }
 >>>>>>> 3298ea99 (Update Makefile.libretro)
+=======
+static DECLFW(M168Dummy) { }
+>>>>>>> 58de2ed5 (Update Makefile.libretro)
 
 static void M168Power(void) {
 	reg = 0;
@@ -92,17 +96,27 @@ static void M168Close(void) {
 	CHRRAM = NULL;
 }
 
-static void StateRestore(int version) { Sync(); }
+static void StateRestore(int version) {
+	Sync();
+}
 
 void Mapper168_Init(CartInfo *info) {
 	info->Power = M168Power;
 	info->Close = M168Close;
 	GameStateRestore = StateRestore;
+<<<<<<< HEAD
 	MapIRQHook = M168IRQHook;
 	AddExState(&StateRegs, ~0, 0, 0);
+=======
+	AddExState(StateRegs, ~0, 0, NULL);
+>>>>>>> 58de2ed5 (Update Makefile.libretro)
 
 	CHRRAMSIZE = 8192 * 8;
+<<<<<<< HEAD
 	CHRRAM = (uint8_t*)FCEU_gmalloc(CHRRAMSIZE);
+=======
+	CHRRAM = (uint8 *)FCEU_gmalloc(CHRRAMSIZE);
+>>>>>>> ae14339e (Update Makefile.libretro)
 	SetupCartCHRMapping(0x10, CHRRAM, CHRRAMSIZE, 1);
 	AddExState(CHRRAM, CHRRAMSIZE, 0, "CRAM");
 	if (info->battery) { /* it is for the second half */
