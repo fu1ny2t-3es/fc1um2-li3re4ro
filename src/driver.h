@@ -123,6 +123,15 @@ void FCEUI_SetVidSystem(int a);
    in this directory. */
 void FCEUI_SetBaseDirectory(const char *dir);
 
+<<<<<<< HEAD
+=======
+/* Tells FCE Ultra to copy the palette data pointed to by pal and use it.
+   Data pointed to by pal needs to be 64*3 bytes in length.
+*/
+void FCEUI_SetPaletteArray(uint8_t *data, int nEntries);
+
+<<<<<<< HEAD
+>>>>>>> 2c780c5b (Update ppu.c)
 /* Sets up sound code to render sound at the specified rate, in samples
    per second.  Only sample rates of 44100, 48000, and 96000 are currently
    supported.
@@ -154,15 +163,20 @@ int FCEUI_SetCheat(uint32_t which, const char *name, int32_t a, int32_t v, int c
 void FCEUI_CheatSearchShowExcluded(void);
 void FCEUI_CheatSearchSetCurrentAsOriginal(void);
 =======
+=======
+>>>>>>> 77219ed2 (Update ppu.c)
 int FCEUI_DecodePAR(const char *code, uint16 *a, uint8 *v, int *c, int *type);
 int FCEUI_DecodeGG(const char *str, uint16 *a, uint8 *v, int *c);
 int FCEUI_AddCheat(const char *name, uint32 addr, uint8 val, int compare, int type);
 >>>>>>> f9553c43 (Update ppu.c)
 
+<<<<<<< HEAD
 void FCEUI_SetLowPass(int q);
 void FCEUI_RemoveTriangleNoise(int d);
 void FCEUI_ReduceDmcPopping(int d);
 
+=======
+>>>>>>> a76b0aa7 (Update ppu.c)
 void FCEUI_NSFSetVis(int mode);
 int FCEUI_NSFChange(int amount);
 int FCEUI_NSFGetInfo(uint8_t *name, uint8_t *artist, uint8_t *copyright, int maxlen);

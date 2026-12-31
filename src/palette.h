@@ -6,10 +6,23 @@ typedef struct {
 } pal;
 
 extern pal *palo;
+<<<<<<< HEAD
 extern uint8_t palette_game_available;
+=======
+<<<<<<< HEAD
+extern uint8 palette_game_available;
+>>>>>>> 77219ed2 (Update ppu.c)
 void FCEU_ResetPalette(void);
+<<<<<<< HEAD
 /* 64 colours as 0xRRGGBB to use instead of the game's own, or NULL. */
 void FCEU_SetUserPalette(const unsigned *colors);
+=======
+=======
+extern int ipalette;
+>>>>>>> 58d5196 (Updates)
+
+void FCEU_ResetPalette(void);
+>>>>>>> 2c780c5b (Update ppu.c)
 void FCEU_LoadGamePalette(void);
 
 #endif
