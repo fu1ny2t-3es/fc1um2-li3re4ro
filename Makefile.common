@@ -3,7 +3,15 @@ LIBRETRO_COMM_DIR := $(CORE_DIR)/drivers/libretro/libretro-common
 INCFLAGS := \
 	-I$(CORE_DIR)/drivers/libretro \
 	-I$(LIBRETRO_COMM_DIR)/include \
+<<<<<<< HEAD
 	-I$(CORE_DIR)
+=======
+	-I$(CORE_DIR) \
+	-I$(CORE_DIR)/input \
+	-I$(CORE_DIR)/mappers \
+	-I$(CORE_DIR)/mappers/hw \
+	-I$(CORE_DIR)/mappers/sound
+>>>>>>> a98d122f (Update libretro.c)
 
 ifneq (,$(findstring msvc2003,$(platform)))
 	INCFLAGS += -I$(LIBRETRO_COMM_DIR)/include/compat/msvc
@@ -21,7 +29,9 @@ else
 endif
 
 FCEU_SRC_DIRS := \
-	$(CORE_DIR)/boards \
+	$(CORE_DIR)/mappers \
+	$(CORE_DIR)/mappers/hw \
+	$(CORE_DIR)/mappers/sound \
 	$(CORE_DIR)/input
 
 SOURCES_C := $(foreach dir,$(FCEU_SRC_DIRS),$(wildcard $(dir)/*.c))
@@ -43,7 +53,6 @@ SOURCES_C += \
 	$(CORE_DIR)/fceu-memory.c \
 	$(CORE_DIR)/fceu.c \
 	$(CORE_DIR)/fds.c \
-	$(CORE_DIR)/fds_apu.c \
 	$(CORE_DIR)/file.c \
 	$(CORE_DIR)/filter.c \
 	$(CORE_DIR)/general.c \
