@@ -267,11 +267,15 @@ void CartBW(uint32 A, uint8 V) {
 uint8 CartBROB(uint32 A) {
 	if (!Page[A >> 11])
 <<<<<<< HEAD
+<<<<<<< HEAD
 >>>>>>> f5deee33 (Update libretro_core_options.h)
 		return(X.DB);
 =======
 		return(cpu.DB);
 >>>>>>> 54004798 (Update libretro_core_options.h)
+=======
+		return(cpu.openbus);
+>>>>>>> 8cffa4e0 (Update libretro_core_options.h)
 	return Page[A >> 11][A];
 }
 
