@@ -25,10 +25,29 @@
 
 #include "fceu-memory.h"
 
+<<<<<<< HEAD
 int FCEUSS_Load_Mem(const void *buf, size_t size);
+=======
+<<<<<<< HEAD
+void FCEUSS_Load_Mem(const void *buf, size_t size);
+>>>>>>> 0bf1a4b7 (Update Makefile.libretro)
 size_t FCEUSS_Save_Mem(void *buf, size_t size);
+<<<<<<< HEAD
 /* Room for any state of this game. */
 size_t FCEUSS_Max_Size(void);
+=======
+=======
+/* last known fceu-mm version */
+#define FCEU_VERSION_MAJOR 0
+#define FCEU_VERSION_MINOR 98
+#define FCEU_VERSION_PATCH 13
+
+#define FCEU_VERSION_NUMERIC ((FCEU_VERSION_MAJOR * 10000) + (FCEU_VERSION_MINOR * 100) + (FCEU_VERSION_PATCH))
+
+void FCEUSS_Load_Mem(void);
+void FCEUSS_Save_Mem(void);
+>>>>>>> 8fc76242 (Update Makefile.libretro)
+>>>>>>> 6f190b22 (Update Makefile.libretro)
 
 typedef struct {
 	void *v;
