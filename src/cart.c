@@ -266,8 +266,12 @@ void CartBW(uint32 A, uint8 V) {
 
 uint8 CartBROB(uint32 A) {
 	if (!Page[A >> 11])
+<<<<<<< HEAD
 >>>>>>> 36e0c7fc (Update Makefile.libretro)
 		return(X.DB);
+=======
+		return(cpu.DB);
+>>>>>>> b4c72fe3 (Update Makefile.libretro)
 	return Page[A >> 11][A];
 }
 
