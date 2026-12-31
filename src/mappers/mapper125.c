@@ -1,7 +1,7 @@
 /* FCE Ultra - NES/Famicom Emulator
  *
  * Copyright notice for this file:
- *  Copyright (C) 2011 CaH4e3
+ *  Copyright (C) 2007 CaH4e3
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -17,61 +17,66 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
  *
- * FDS Conversion
- * - [UNIF] Green Beret (FDS Conversion, LH09) (Unl) [U][!][t1] (160K PRG)
- * - Green Beret (FDS Conversion) (Unl) (256K PRG)
+ * FDS Conversion - Monty no Doki Doki Daisassō, Monty on the Run, cartridge code LH32
  *
  */
 
 #include "mapinc.h"
-#include "../fds_apu.h"
+#include "sound/fdssound.h"
 
-static uint8_t reg, mirr;
-static uint8_t prg;
+static uint8_t reg;
+static uint8_t *WRAM = NULL;
+static uint32_t WRAMSIZE;
 
 static SFORMAT StateRegs[] =
 {
 	{ &reg, 1, "REG" },
-	{ &mirr, 1, "MIRR" },
 	{ 0 }
 };
 
 static void Sync(void) {
 	setprg8(0x6000, reg);
-	setprg32(0x8000, prg);
+	setprg8(0x8000, ~3);
+	setprg8(0xa000, ~2);
+	setprg8r(0x10, 0xc000, 0);
+	setprg8(0xe000, ~0);
 	setchr8(0);
-	setmirror(mirr);
 }
 
-static void AC08Mirr(uint32 A, uint8 V) {
-	mirr = ((V & 8) >> 3) ^ 1;
+static void LH32Write(uint32 A, uint8 V) {
+	reg = V;
 	Sync();
 }
 
-static void AC08Write(uint32 A, uint8 V) {
-	if (A == 0x8001)			/* Green Berret prg switching is only 100x xxxx xxxx xxx1 mask */
-		reg = (V >> 1) & 0xf;
-	else
-		reg = V & 0xf;			/* Sad But True, 2-in-1 mapper, Green Berret need value shifted left one byte, Castlevania doesn't */
-	Sync();
-}
-
-static void AC08Power(void) {
+static void LH32Power(void) {
 	FDSSoundPower();
 	reg = 0;
 	Sync();
 	SetReadHandler(0x6000, 0xFFFF, CartBR);
-	SetWriteHandler(0x4025, 0x4025, AC08Mirr);
-	SetWriteHandler(0x8000, 0xFFFF, AC08Write);
+	SetWriteHandler(0xC000, 0xDFFF, CartBW);
+	SetWriteHandler(0x6000, 0x7FFF, LH32Write);
+	FCEU_CheatAddRAM(WRAMSIZE >> 10, 0x6000, WRAM);
+}
+
+static void LH32Close(void) {
+	if (WRAM)
+		FCEU_gfree(WRAM);
+	WRAM = NULL;
 }
 
 static void StateRestore(int version) {
 	Sync();
 }
 
-void AC08_Init(CartInfo *info) {
-	prg = (info->PRGRomSize / 16384) & 0x0F ? 4 : 7;
-	info->Power = AC08Power;
+void LH32_Init(CartInfo *info) {
+	info->Power = LH32Power;
+	info->Close = LH32Close;
+
+	WRAMSIZE = 8192;
+	WRAM = (uint8_t*)FCEU_gmalloc(WRAMSIZE);
+	SetupCartPRGMapping(0x10, WRAM, WRAMSIZE, 1);
+	AddExState(WRAM, WRAMSIZE, 0, "WRAM");
+
 	GameStateRestore = StateRestore;
 	AddExState(&StateRegs, ~0, 0, 0);
 }
