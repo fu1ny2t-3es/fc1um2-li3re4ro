@@ -5,13 +5,24 @@ uint32_t vadr;
 #ifndef PPUT_MMC5SP
 	uint8_t zz;
 #else
+<<<<<<< HEAD
 	uint8_t xs, ys;
+<<<<<<< HEAD
 	unsigned line = scanline + MMC5HackSPScroll;
 	/* It can begin in the attributes, but isn't scrolled into them. */
 	if (MMC5HackSPScroll < 240 && line >= 240)
 		line -= 240;
 	xs = X1 & 0x1F;
 	ys = (line >> 3) & 0x1F;
+=======
+	xs = X1;
+	ys = ((scanline >> 3) + MMC5HackSPScroll) & 0x1F;
+=======
+	uint8 xs = X1;
+	uint8 ys = ((scanline >> 3) + MMC5HackSPScroll) & 0x1F;
+>>>>>>> 3f7368b7 (Some general cleanups/removal of unused functions)
+	if (ys >= 0x1E) ys -= 0x1E;
+>>>>>>> ab97e644 (Update libretro_core_options.h)
 #endif
 
 if (X1 >= 2) {
