@@ -388,11 +388,15 @@ static uint8 MMC5_ReadROMRAM(uint32 A) {
 	if (MMC5MemIn[(A - 0x6000) >> 13])
 		return Page[A >> 11][A];
 <<<<<<< HEAD
+<<<<<<< HEAD
 	return X.DB;
 >>>>>>> b5565d23 (Update ppu.c)
 =======
 	return cpu.DB;
 >>>>>>> ecbae18e (Update ppu.c)
+=======
+	return cpu.openbus;
+>>>>>>> 3133c31c (Update ppu.c)
 }
 
 static void MMC5_WriteROMRAM(uint32 A, uint8 V) {
@@ -432,7 +436,7 @@ static uint8 MMC5_read(uint32 A) {
 	case 0x5206:
 		return((mul[0] * mul[1]) >> 8);
 	}
-	return(cpu.DB);
+	return(cpu.openbus);
 }
 
 static void MMC5Synco(void) {

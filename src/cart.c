@@ -267,11 +267,15 @@ void CartBW(uint32 A, uint8 V) {
 uint8 CartBROB(uint32 A) {
 	if (!Page[A >> 11])
 <<<<<<< HEAD
+<<<<<<< HEAD
 >>>>>>> 4b09b5c0 (Update ppu.c)
 		return(X.DB);
 =======
 		return(cpu.DB);
 >>>>>>> 2a989698 (Update ppu.c)
+=======
+		return(cpu.openbus);
+>>>>>>> f1c71b45 (Update ppu.c)
 	return Page[A >> 11][A];
 }
 
