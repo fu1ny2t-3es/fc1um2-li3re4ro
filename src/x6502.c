@@ -184,6 +184,7 @@ static uint8_t DecryptOpcode(uint8_t b1) {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 /* Memory a 2 KiB page is read from or written to without its handlers, less
  * the page's address; NULL if they have to be called. The table of handlers
  * is only looked at when a page is first used after a change to it. PC is
@@ -204,6 +205,8 @@ static void MapReadPage(int p) {
 	else if (rkind[p] == PAGE_CART || (rkind[p] == PAGE_CART_OB && !CartPageUnmapped(p)))
 		rpage[p] = Page[p];
 =======
+=======
+>>>>>>> 3fd6ab29 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
 <<<<<<< HEAD
 static INLINE uint8_t RdMemNorm(uint32_t A) {
 	return(_DB = ARead[A](A));
@@ -217,17 +220,26 @@ static INLINE uint8 RdMemNorm(uint32 A) {
 >>>>>>> 85abf263 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
 =======
 =======
+=======
+static INLINE uint8 RdMem(uint32 A) {
+>>>>>>> de84193d ((X6502) Further cleanups)
 	return ((cpu.openbus = ARead[A](A)));
 >>>>>>> 3b128606 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
 >>>>>>> 6d17be95 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
 }
 
+<<<<<<< HEAD
 static void MapWritePage(int p) {
 	wpage[p] = 0;
 	if (wkind[p] == PAGE_RAM)
 		wpage[p] = RAM - (p << 11);
 	else if (wkind[p] == PAGE_CART && CartPageIsRAM(p))
 		wpage[p] = Page[p];
+=======
+<<<<<<< HEAD
+static INLINE void WrMemNorm(uint32_t A, uint8_t V) {
+	BWrite[A](A, V);
+>>>>>>> 3fd6ab29 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
 }
 
 <<<<<<< HEAD
@@ -296,10 +308,18 @@ void X6502_PageChanged(int p) {
 	return(CPU_DB);
 >>>>>>> 7ed31f52 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
 =======
+=======
+static INLINE void WrMem(uint32 A, uint8 V) {
+	BWrite[A](A, V);
+}
+
+static INLINE uint8 RdRAM(uint32 A) {
+>>>>>>> de84193d ((X6502) Further cleanups)
 	return ((cpu.openbus = RAM[A]));
 >>>>>>> 3b128606 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
 }
 
+<<<<<<< HEAD
 static INLINE void WrRAMFast(uint32_t A, uint8_t V) {
 	RAM[A] = V;
 <<<<<<< HEAD
@@ -309,6 +329,9 @@ static INLINE void WrRAMFast(uint32_t A, uint8_t V) {
 	cpu.openbus = V;
 >>>>>>> 6d17be95 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
 }
+=======
+static INLINE void WrRAM(uint32 A, uint8 V) { RAM[A] = V; }
+>>>>>>> de84193d ((X6502) Further cleanups)
 
 <<<<<<< HEAD
 uint8_t FASTAPASS(1) X6502_DMR(uint32_t A) {
@@ -1379,6 +1402,7 @@ void X6502_Run(int32 cycles)
 >>>>>>> 2d565540 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
 {
 <<<<<<< HEAD
+<<<<<<< HEAD
 	uint8_t *const ram = RAM;
 	uint32_t now = timestamp;
 	uint32_t nz;
@@ -1393,6 +1417,8 @@ void X6502_Run(int32 cycles)
 	loop_pc   = NO_LOOP;
 =======
 =======
+=======
+>>>>>>> 3fd6ab29 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
 	#define RdRAM RdMemNorm
 	#define WrRAM WrMemNorm
 	#define RdMem RdMemNorm
@@ -1462,6 +1488,8 @@ void X6502_Run(int32 cycles)
 
 =======
 >>>>>>> 3b128606 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
+=======
+>>>>>>> de84193d ((X6502) Further cleanups)
 	if (PAL)
 		cycles *= 15;	/* 15*4=60 */
 	else
@@ -1741,6 +1769,7 @@ void X6502_Run(int32 cycles)
 		}
 		run_db = _DB;
 	}
+<<<<<<< HEAD
 
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -1772,5 +1801,10 @@ void X6502_Run(int32 cycles)
 	#undef WrRAM
 	#undef ADDCYC
 	#define ADDCYC(x) ADDCYC_OC(x, overclocked)
+<<<<<<< HEAD
 >>>>>>> 85abf263 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
+=======
+=======
+>>>>>>> 459e72f7 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
+>>>>>>> 3fd6ab29 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
 }
