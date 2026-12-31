@@ -47,6 +47,7 @@ static const uint16_t matrix[13][8] =
 	{ AK(INSERT),AK(NUMPAD1),AK(HOME),AK(PRIOR),AK(DELETE),AK(END),AK(NEXT),AK(NUMLOCK) },
 };
 
+<<<<<<< HEAD
 SFORMAT FCEU_PEC586KBState[] = {
 	{ bufit, sizeof(bufit), "PKBK" },
 	{ &kspos, 1, "PKBP" },
@@ -55,7 +56,13 @@ SFORMAT FCEU_PEC586KBState[] = {
 	{ 0 }
 };
 
+=======
+<<<<<<< HEAD
+>>>>>>> cb924110 (Update libretro.c)
 static void FP_FASTAPASS(1) PEC586KB_Write(uint8_t v) {
+=======
+static void PEC586KB_Write(uint8 v) {
+>>>>>>> b8aebecd (Update libretro.c)
 	if (!(kstrobe & 2) && (v & 2)) {
 		kspos = 0;
 	}
@@ -69,7 +76,11 @@ static void FP_FASTAPASS(1) PEC586KB_Write(uint8_t v) {
 	kstrobe = v;
 }
 
+<<<<<<< HEAD
 static uint8_t FP_FASTAPASS(2) PEC586KB_Read(int w, uint8_t ret) {
+=======
+static uint8 PEC586KB_Read(int w, uint8 ret) {
+>>>>>>> b8aebecd (Update libretro.c)
 	if (w) {
 		ret &= ~2;
 		if(bufit[matrix[kspos % 13][7 - (ksindex & 7)]])
@@ -80,13 +91,9 @@ static uint8_t FP_FASTAPASS(2) PEC586KB_Read(int w, uint8_t ret) {
 	return(ret);
 }
 
-static void PEC586KB_Strobe(void) {
-/*	kstrobe = 0; 
-	ksindex = 0;
-*/
-}
+static void PEC586KB_Strobe(void) { }
 
-static void FP_FASTAPASS(2) PEC586KB_Update(void *data, int arg) {
+static void PEC586KB_Update(void *data, int arg) {
 	memcpy(bufit + 1, data, sizeof(bufit) - 1);
 }
 
