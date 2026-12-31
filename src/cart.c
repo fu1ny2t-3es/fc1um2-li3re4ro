@@ -267,11 +267,15 @@ void CartBW(uint32 A, uint8 V) {
 uint8 CartBROB(uint32 A) {
 	if (!Page[A >> 11])
 <<<<<<< HEAD
+<<<<<<< HEAD
 >>>>>>> 55d09626 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
 		return(X.DB);
 =======
 		return(cpu.DB);
 >>>>>>> cd2346d1 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
+=======
+		return(cpu.openbus);
+>>>>>>> 9772e0f5 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
 	return Page[A >> 11][A];
 }
 
