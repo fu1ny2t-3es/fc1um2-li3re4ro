@@ -29,13 +29,8 @@ static uint8_t IRQa;
 static uint8_t WRAM[WRAM_SIZE + IRAM_SIZE];
 #define IRAM (WRAM + WRAM_SIZE)
 
-static DECLFR(AWRAM) {
-	return(WRAM[A - 0x6000]);
-}
-
-static DECLFW(BWRAM) {
-	WRAM[A - 0x6000] = V;
-}
+static uint8 AWRAM(uint32 A) { return(WRAM[A - 0x6000]); }
+static void BWRAM(uint32 A, uint8 V) { WRAM[A - 0x6000] = V; }
 
 void Mapper19_ESI(void);
 
@@ -90,7 +85,7 @@ static void SyncMirror() {
 	}
 }
 
-static void FP_FASTAPASS(1) NamcoIRQHook(int a) {
+static void NamcoIRQHook(int a) {
 	if (IRQa) {
 		IRQCount += a;
 		if (IRQCount >= 0x7FFF) {
@@ -101,6 +96,7 @@ static void FP_FASTAPASS(1) NamcoIRQHook(int a) {
 	}
 }
 
+<<<<<<< HEAD
 /* It doesn't go on from the last one. */
 static void NextAddress(void) {
 	if ((dopol & 0x80) && dopol != 0xFF)
@@ -115,18 +111,33 @@ static DECLFR(Namco_Read4800) {
 		NamcoRun();
 	ret = IRAM[dopol & 0x7f];
 	NextAddress();
+=======
+<<<<<<< HEAD
+static DECLFR(Namco_Read4800) {
+	uint8_t ret = IRAM[dopol & 0x7f];
+=======
+static uint8 Namco_Read4800(uint32 A) {
+	uint8 ret = IRAM[dopol & 0x7f];
+>>>>>>> 09aa6a76 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
+	/* Maybe I should call NamcoSoundHack() here? */
+	if (dopol & 0x80)
+		dopol = (dopol & 0x80) | ((dopol + 1) & 0x7f);
+>>>>>>> 2d565540 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
 	return ret;
 }
 
-static DECLFR(Namco_Read5000) {
-	return(IRQCount);
-}
+static uint8 Namco_Read5000(uint32 A) { return(IRQCount); }
+static uint8 Namco_Read5800(uint32 A) { return(IRQCount >> 8); }
 
+<<<<<<< HEAD
 static DECLFR(Namco_Read5800) {
 	return(IRQCount >> 8);
 }
 
 static void FASTAPASS(2) DoNTARAMROM(int w, uint8_t V) {
+=======
+static void DoNTARAMROM(int w, uint8 V) {
+>>>>>>> 09aa6a76 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
 	NTAPage[w] = V;
 	if (V >= 0xE0)
 		setntamem(NTARAM + ((V & 1) << 10), 1, w);
@@ -142,7 +153,11 @@ static void FixNTAR(void) {
 		DoNTARAMROM(x, NTAPage[x]);
 }
 
+<<<<<<< HEAD
 static void FASTAPASS(2) DoCHRRAMROM(int x, uint8_t V) {
+=======
+static void DoCHRRAMROM(int x, uint8 V) {
+>>>>>>> 09aa6a76 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
 	CHR[x] = V;
 	if (!is210 && !((gorfus >> ((x >> 2) + 6)) & 1) && (V >= 0xE0)) {
 	} else
@@ -156,11 +171,38 @@ static void FixCRR(void) {
 		DoCHRRAMROM(x, CHR[x]);
 }
 
-static DECLFW(Mapper19C0D8_write) {
+static void Mapper19C0D8_write(uint32 A, uint8 V) {
 	DoNTARAMROM((A - 0xC000) >> 11, V);
 }
 
+<<<<<<< HEAD
 static DECLFW(Mapper19_write) {
+=======
+static uint32_t FreqCache[8];
+static uint32_t EnvCache[8];
+static uint32_t LengthCache[8];
+
+static void FixCache(int a, int V) {
+	int w = (a >> 3) & 0x7;
+	switch (a & 0x07) {
+	case 0x00: FreqCache[w] &= ~0x000000FF; FreqCache[w] |= V; break;
+	case 0x02: FreqCache[w] &= ~0x0000FF00; FreqCache[w] |= V << 8; break;
+	case 0x04:
+		FreqCache[w] &= ~0x00030000; FreqCache[w] |= (V & 3) << 16;
+		/* something wrong here http://www.romhacking.net/forum/index.php?topic=21907.msg306903#msg306903 */
+		/* LengthCache[w] = (8 - ((V >> 2) & 7)) << 2; */
+		/* fix be like in https://github.com/SourMesen/Mesen/blob/cda0a0bdcb5525480784f4b8c71de6fc7273b570/Core/Namco163Audio.h#L61 */
+		LengthCache[w] = 256 - (V & 0xFC);
+		break;
+	/* (V & 0xF) is 0..15; 15 * 576716 = 8650740 fits an int32 exactly, so
+	 * the old (double) multiply produced an integer result anyway - compute
+	 * it directly to keep this audio TU free of floating point. */
+	case 0x07: EnvCache[w] = (uint32_t)(V & 0xF) * 576716; break;
+	}
+}
+
+static void Mapper19_write(uint32 A, uint8 V) {
+>>>>>>> 2d565540 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
 	A &= 0xF800;
 	if (A >= 0x8000 && A <= 0xb800)
 		DoCHRRAMROM((A - 0x8000) >> 11, V);
@@ -246,6 +288,7 @@ static SFORMAT N106_SStateRegs[] =
 	{ 0 }
 };
 
+<<<<<<< HEAD
 #define TURN 15
 #define CHANNELS (((IRAM[0x7F] >> 4) & 7) + 1)
 
@@ -261,6 +304,39 @@ static int32_t NamcoPos(int32_t time) {
 	if (FSettings.soundq >= 1)
 		return time;
 	return ((uint32_t)time << 16) / soundtsinc;
+=======
+/* 16:15 */
+<<<<<<< HEAD
+static void SyncHQ(int32_t ts) {
+	CVBC = ts;
+}
+
+=======
+static void SyncHQ(int32 ts) { CVBC = ts; }
+>>>>>>> 09aa6a76 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
+
+/* Things to do:
+	1        Read freq low
+	2        Read freq mid
+	3        Read freq high
+	4        Read envelope
+	...?
+*/
+
+<<<<<<< HEAD
+static INLINE uint32_t FetchDuff(uint32_t P, uint32_t envelope) {
+	uint32_t duff;
+	duff = IRAM[((IRAM[0x46 + (P << 3)] + (PlayIndex[P] >> TOINDEX)) & 0xFF) >> 1];
+=======
+static INLINE uint32 FetchDuff(uint32 P, uint32 envelope) {
+	uint32 duff = IRAM[((IRAM[0x46 + (P << 3)] + (PlayIndex[P] >> TOINDEX)) & 0xFF) >> 1];
+>>>>>>> 09aa6a76 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
+	if ((IRAM[0x46 + (P << 3)] + (PlayIndex[P] >> TOINDEX)) & 1)
+		duff >>= 4;
+	duff &= 0xF;
+	duff = (duff * envelope) >> 16;
+	return(duff);
+>>>>>>> 2d565540 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
 }
 
 static void NamcoAdd(int32_t pos, int32_t end, int32_t amp) {
@@ -274,6 +350,7 @@ static void NamcoAdd(int32_t pos, int32_t end, int32_t amp) {
 		int32_t last = end >> 4;
 		int32_t i = pos >> 4;
 
+<<<<<<< HEAD
 		amp = GetExpOutput(SND_N163, amp) / 16;
 		if (i == last) {
 			Wave[i] += amp * (end - pos);
@@ -286,6 +363,14 @@ static void NamcoAdd(int32_t pos, int32_t end, int32_t amp) {
 			Wave[i] += amp * (end & 15);
 	}
 }
+=======
+	for (P = 7; P >= (7 - ((IRAM[0x7F] >> 4) & 7)); P--) {
+		if ((IRAM[0x44 + (P << 3)] & 0xE0) && (IRAM[0x47 + (P << 3)] & 0xF)) {
+<<<<<<< HEAD
+			uint32_t freq;
+			int32_t vco;
+			uint32_t duff2, lengo, envelope;
+>>>>>>> 2d565540 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
 
 static void SetPhase(uint8_t *reg, uint32_t phase) {
 	reg[1] = phase;
@@ -293,6 +378,7 @@ static void SetPhase(uint8_t *reg, uint32_t phase) {
 	reg[5] = phase >> 16;
 }
 
+<<<<<<< HEAD
 static void NamcoChannel(int P, int32_t end) {
 	uint8_t *reg = &IRAM[0x40 + (P << 3)];
 	int32_t channels = CHANNELS;
@@ -333,6 +419,29 @@ static void NamcoChannel(int P, int32_t end) {
 				if ((at >> 4) == (uint32_t)(8 + P) && (at & 2) && (at & 15) < 12)
 					count = 1;	/* it's one of the phase, and changes with it */
 				now = time + (int32_t)(count - 1) * turn;
+=======
+<<<<<<< HEAD
+			duff2 = GetExpOutput(SND_N163, FetchDuff(P, envelope));
+=======
+			duff2 = FetchDuff(P, envelope);
+=======
+			int32 vco   = vcount[P];
+			uint32 freq = FreqCache[P];
+			uint32 envelope = EnvCache[P];
+			uint32 lengo = LengthCache[P];
+			uint32 duff2 = FetchDuff(P, envelope);
+>>>>>>> 09aa6a76 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
+>>>>>>> 1837df34 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
+			for (V = CVBC << 1; V < (int)SOUNDTS << 1; V++) {
+				WaveHi[V >> 1] += duff2;
+				if (!vco) {
+					PlayIndex[P] += freq;
+					while ((PlayIndex[P] >> TOINDEX) >= lengo) PlayIndex[P] -= lengo << TOINDEX;
+					duff2 = GetExpOutput(SND_N163, FetchDuff(P, envelope));
+					vco = cyclesuck;
+				}
+				vco--;
+>>>>>>> 2d565540 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
 			}
 			if (now >= end) {
 				NamcoAdd(pos, NamcoPos(end), amp);
@@ -362,6 +471,7 @@ static void NamcoRun(void) {
 	int32_t end = SOUNDTS;
 	int P;
 
+<<<<<<< HEAD
 	if (!FSettings.SndRate || end <= nmtime)
 		return;
 	if (is210 || !(gorko & 0x40))
@@ -376,6 +486,30 @@ static void SyncHQ(int32_t pos) {
 	CVBC = pos;
 	nmtime = (FSettings.soundq >= 1) ? pos : (int32_t)((soundtsinc * (uint32_t)pos) >> 16);
 }
+=======
+static void DoNamcoSound(int32_t *WaveBuf, int Count) {
+	int P, V;
+	for (P = 7; P >= 7 - ((IRAM[0x7F] >> 4) & 7); P--) {
+		if ((IRAM[0x44 + (P << 3)] & 0xE0) && (IRAM[0x47 + (P << 3)] & 0xF)) {
+<<<<<<< HEAD
+			int32_t inc;
+			uint32_t freq;
+			int32_t vco;
+			uint32_t duff, duff2, lengo, envelope;
+
+			vco = vcount[P];
+			freq = FreqCache[P];
+			envelope = EnvCache[P];
+			lengo = LengthCache[P];
+=======
+			int32 inc;
+			uint32 duff, duff2;
+			int32 vco = vcount[P];
+			uint32 freq = FreqCache[P];
+			uint32 envelope = EnvCache[P];
+			uint32 lengo = LengthCache[P];
+>>>>>>> 09aa6a76 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
+>>>>>>> 2d565540 (Change PLATFORM_SUPPORTS_ references to FRONTEND_SUPPORTS_)
 
 static void NamcoSound(int Count) {
 	NamcoRun();
