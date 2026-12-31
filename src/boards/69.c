@@ -58,23 +58,20 @@ static void Sync(void) {
 	}
 }
 
-static DECLFW(M69WRAMWrite) {
+static void M69WRAMWrite(uint32 A, uint8 V) {
 	if ((preg[3] & 0xC0) == 0xC0)
 		CartBW(A, V);
 }
 
-static DECLFR(M69WRAMRead) {
+static uint8 M69WRAMRead(uint32 A) {
 	if ((preg[3] & 0xC0) == 0x40)
 		return X.DB;
-	else
-		return CartBR(A);
+	return CartBR(A);
 }
 
-static DECLFW(M69Write0) {
-	cmdreg = V & 0xF;
-}
+static void M69Write0(uint32 A, uint8 V) { cmdreg = V & 0xF; }
 
-static DECLFW(M69Write1) {
+static void M69Write1(uint32 A, uint8 V) {
 	switch (cmdreg) {
 	case 0x0: creg[0] = V; Sync(); break;
 	case 0x1: creg[1] = V; Sync(); break;
@@ -142,6 +139,7 @@ static SFORMAT SStateRegs[] =
 	{ 0 }
 };
 
+<<<<<<< HEAD
 /* Levels as the envelope has them, 1.5 dB apart; a volume v is as 2 * v + 1. At a
  * volume of 12 it's 1.3 dB below a square of the APU, as was measured. A sixteenth
  * of these is for low quality. */
@@ -196,6 +194,27 @@ static int EnvLevel(int pos) {
 			return (!up == !(shape & 2)) ? 0 : (ENV_RAMP - 1);
 		if (shape & 2)
 			up = !up;
+=======
+static void M69SWrite0(uint32 A, uint8 V) { sndcmd = V % 14; }
+
+static void M69SWrite1(uint32 A, uint8 V) {
+	GameExpSound.Fill = AYSound;
+	GameExpSound.HiFill = AYSoundHQ;
+	switch (sndcmd) {
+	case 0:
+	case 1:
+	case 8: if (sfun[0]) sfun[0](); break;
+	case 2:
+	case 3:
+	case 9: if (sfun[1]) sfun[1](); break;
+	case 4:
+	case 5:
+	case 10: if (sfun[2]) sfun[2](); break;
+	case 7:
+		if (sfun[0]) sfun[0]();
+		if (sfun[1]) sfun[1]();
+		break;
+>>>>>>> f2dea7c9 (Update libretro_core_options.h)
 	}
 	pos &= ENV_RAMP - 1;
 	return up ? pos : (ENV_RAMP - 1 - pos);

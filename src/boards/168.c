@@ -44,11 +44,12 @@ static void Sync(void) {
 	setprg16(0xc000, ~0);
 }
 
-static DECLFW(M168Write) {
+static void M168Write(uint32 A, uint8 V) {
 	reg = V;
 	Sync();
 }
 
+<<<<<<< HEAD
 /* The high bit of a counter of 2048 cycles is the interrupt. */
 static DECLFW(M168WriteIRQ) {
 	held = (V >> 2) & 1;
@@ -70,6 +71,9 @@ static void FP_FASTAPASS(1) M168IRQHook(int a) {
 
 static DECLFW(M168Dummy) {
 }
+=======
+static void M168Dummy(uint32 A, uint8 V) { }
+>>>>>>> f2dea7c9 (Update libretro_core_options.h)
 
 static void M168Power(void) {
 	reg = 0;
@@ -88,9 +92,7 @@ static void M168Close(void) {
 	CHRRAM = NULL;
 }
 
-static void StateRestore(int version) {
-	Sync();
-}
+static void StateRestore(int version) { Sync(); }
 
 void Mapper168_Init(CartInfo *info) {
 	info->Power = M168Power;

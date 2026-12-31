@@ -122,6 +122,7 @@ static void VRC7Run(void) {
 	fmtime = end;
 }
 
+<<<<<<< HEAD
 /* Also when states are loaded, in low quality as well */
 static void VRC7HiSync(int32_t pos) {
 	fmpos = pos;
@@ -132,6 +133,33 @@ static void VRC7Fill(int Count) {
 	VRC7Run();
 	VRC7HiSync(Count);
 	vrc7_fm_save_state(&fm, &fmstate);
+=======
+<<<<<<< HEAD
+static void UpdateOPLNEO(int32_t *WaveBuf, int Count) {
+	VRC7Mix(WaveBuf, Count, 4);
+}
+
+static void UpdateOPL(int Count) {
+	int32_t z, a;
+	z = ((SOUNDTS << 16) / soundtsinc) >> 4;
+	a = z - dwave;
+<<<<<<< HEAD
+	VRC7Mix(&Wave[dwave], a, 1);
+=======
+=======
+static void UpdateOPLNEO(int32 *Wave, int Count) {
+	OPLL_fillbuf(VRC7Sound, Wave, Count, 4);
+}
+
+static void UpdateOPL(int Count) {
+	int32 z = ((SOUNDTS << 16) / soundtsinc) >> 4;
+	int32 a = z - dwave;
+>>>>>>> d5085b8d (Update libretro_core_options.h)
+	if (VRC7Sound && a)
+		OPLL_fillbuf(VRC7Sound, &Wave[dwave], a, 1);
+>>>>>>> fbb661a9 (Update libretro_core_options.h)
+	dwave = 0;
+>>>>>>> f2dea7c9 (Update libretro_core_options.h)
 }
 
 static void VRC7HiFill(void) {
@@ -164,8 +192,13 @@ static void VRC7_ESI(void) {
 
 /* VRC7 Sound */
 
+<<<<<<< HEAD
 static void Sync(void) {
 	uint8_t i;
+=======
+static void VRC7Sync(void) {
+	uint8 i;
+>>>>>>> d5085b8d (Update libretro_core_options.h)
 	setprg8r(0x10, 0x6000, 0);
 	setprg8(0x8000, preg[0]);
 	setprg8(0xA000, preg[1]);
@@ -181,6 +214,7 @@ static void Sync(void) {
 	}
 }
 
+<<<<<<< HEAD
 static DECLFW(VRC7SW) {
 	if (soundoff)
 		return;
@@ -188,21 +222,30 @@ static DECLFW(VRC7SW) {
 		VRC7Start(1);
 	VRC7Run();
 	vrc7_fm_write(&fm, vrc7idx, V);
+=======
+static void VRC7SW(uint32 A, uint8 V) {
+	if (FSettings.SndRate) {
+		OPLL_writeReg(VRC7Sound, vrc7idx, V);
+		if (!playing)
+			VRC7Start(1);
+	}
+>>>>>>> f2dea7c9 (Update libretro_core_options.h)
 }
 
-static DECLFW(VRC7Write) {
+static void VRC7Write(uint32 A, uint8 V) {
 	A |= (A & 8) << 1;	/* another two-in-oooone */
 	if (A >= 0xA000 && A <= 0xDFFF) {
 		A &= 0xF010;
 		creg[((A >> 4) & 1) | ((A - 0xA000) >> 11)] = V;
-		Sync();
+		VRC7Sync();
 	} else if (A == 0x9030) {
 		VRC7SW(A, V);
 	} else switch (A & 0xF010) {
-		case 0x8000: preg[0] = V; Sync(); break;
-		case 0x8010: preg[1] = V; Sync(); break;
-		case 0x9000: preg[2] = V; Sync(); break;
+		case 0x8000: preg[0] = V; VRC7Sync(); break;
+		case 0x8010: preg[1] = V; VRC7Sync(); break;
+		case 0x9000: preg[2] = V; VRC7Sync(); break;
 		case 0x9010: vrc7idx = V; break;
+<<<<<<< HEAD
 		case 0xE000:
 			mirr = V & 3;
 			Sync();
@@ -214,6 +257,9 @@ static DECLFW(VRC7Write) {
 					vrc7_fm_reset(&fm);
 			}
 			break;
+=======
+		case 0xE000: mirr = V & 3; VRC7Sync(); break;
+>>>>>>> f2dea7c9 (Update libretro_core_options.h)
 		case 0xE010: IRQLatch = V; X6502_IRQEnd(FCEU_IQEXT); break;
 		case 0xF000:
 			/* bit 2 has it count cycles instead of scanlines */
@@ -232,7 +278,7 @@ static DECLFW(VRC7Write) {
 }
 
 static void VRC7Power(void) {
-	Sync();
+	VRC7Sync();
 	SetWriteHandler(0x6000, 0x7FFF, CartBW);
 	SetReadHandler(0x6000, 0xFFFF, CartBR);
 	SetWriteHandler(0x8000, 0xFFFF, VRC7Write);
@@ -265,6 +311,7 @@ static void VRC7IRQHook(int a) {
 	}
 }
 
+<<<<<<< HEAD
 static int32_t VRC7IRQAhead(void) {
 	if (IRQa & 4)
 		return (IRQCount < 0xFF) ? 0x100 - IRQCount : 1;
@@ -278,6 +325,15 @@ static int32_t VRC7IRQAhead(void) {
 #define NO_OLD_SLOTS 0xFFFFFFFFu	/* no slot begins with this */
 static uint32_t oldSlots64[12][OLD_WORDS_64];
 static uint32_t oldSlots32[12][OLD_WORDS_32];
+=======
+<<<<<<< HEAD
+/* The slots as a build with 32-bit pointers saved them before version
+ * 9901: words 0 to 16 as they are now, a pointer, then what are now words
+ * 20 to 32. Read, but never written. */
+#define OLD_SLOT_WORDS 31
+#define NO_OLD_SLOTS   0xFFFFFFFFu	/* no slot begins with this */
+static uint32_t oldSlots[12][OLD_SLOT_WORDS];
+>>>>>>> f2dea7c9 (Update libretro_core_options.h)
 
 static void SoundRestore(int version) {
 	uint8_t regs[0x40];
@@ -314,6 +370,29 @@ static void SoundRestore(int version) {
 	soundoff &= 1;
 	/* A state without it leaves this as it is. */
 	VRC7Start(playing != 0);
+<<<<<<< HEAD
+=======
+
+	/* Bounds what was loaded, and works out what follows from it. */
+=======
+<<<<<<< HEAD
+static void StateRestore(int version) {
+	Sync();
+
+	/* Must run unconditionally: the SLOT savestate chunk restores raw
+	 * OPLL_SLOT contents including the sintbl wavetable pointer, which
+	 * is only valid for the process that saved the state. forceRefresh
+	 * re-derives sintbl and the other rate/patch-dependent fields.
+	 * Previously guarded out on GEKKO together with the (also since-
+	 * unguarded) sound-state registration. */
+=======
+static void VRC7StateRestore(int version) {
+	VRC7Sync();
+#ifndef GEKKO
+>>>>>>> 4608e902 (Update libretro_core_options.h)
+>>>>>>> f5deee33 (Update libretro_core_options.h)
+	OPLL_forceRefresh(VRC7Sound);
+>>>>>>> f2dea7c9 (Update libretro_core_options.h)
 }
 
 static void SoundStateAdd(void) {
@@ -363,7 +442,7 @@ void Mapper85_Init(CartInfo *info) {
 		info->SaveGame[0] = WRAM;
 		info->SaveGameLen[0] = WRAMSIZE;
 	}
-	GameStateRestore = StateRestore;
+	GameStateRestore = VRC7StateRestore;
 	VRC7_ESI();
 	AddExState(&StateRegs, ~0, 0, 0);
 

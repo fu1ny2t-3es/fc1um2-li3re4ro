@@ -49,6 +49,7 @@ static const uint16_t matrix[9][2][4] =
 	  { AK(DOWN), AK(SPACE), AK(DELETE), AK(INSERT) } },
 };
 
+<<<<<<< HEAD
 SFORMAT FCEU_FKBState[] = {
 	{ bufit, sizeof(bufit), "FKBK" },
 	{ &ksmode, 1, "FKBM" },
@@ -56,7 +57,13 @@ SFORMAT FCEU_FKBState[] = {
 	{ 0 }
 };
 
+=======
+<<<<<<< HEAD
+>>>>>>> f5deee33 (Update libretro_core_options.h)
 static void FP_FASTAPASS(1) FKB_Write(uint8_t v) {
+=======
+static void FKB_Write(uint8 v) {
+>>>>>>> d5085b8d (Update libretro_core_options.h)
 	v >>= 1;
 	if (v & 2) {
 		if ((ksmode & 1) && !(v & 1))
@@ -65,7 +72,11 @@ static void FP_FASTAPASS(1) FKB_Write(uint8_t v) {
 	ksmode = v;
 }
 
+<<<<<<< HEAD
 static uint8_t FP_FASTAPASS(2) FKB_Read(int w, uint8_t ret) {
+=======
+static uint8 FKB_Read(int w, uint8 ret) {
+>>>>>>> d5085b8d (Update libretro_core_options.h)
 	if (w) {
 		const uint16_t *keys = matrix[ksindex % 9][ksmode & 1];
 		int x;
@@ -84,7 +95,7 @@ static void FKB_Strobe(void) {
 	ksindex = 0;
 }
 
-static void FP_FASTAPASS(2) FKB_Update(void *data, int arg) {
+static void FKB_Update(void *data, int arg) {
 	memcpy(bufit + 1, data, sizeof(bufit) - 1);
 }
 

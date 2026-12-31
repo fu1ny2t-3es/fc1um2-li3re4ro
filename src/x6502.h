@@ -23,6 +23,7 @@
 
 #include "x6502struct.h"
 
+<<<<<<< HEAD
 void X6502_Run(int32_t cycles);
 /* The same as X6502_Run, step, and X6502_Run for as many as it returned, and
  * so on until that is 0. Steps that nothing but a handler could tell the
@@ -31,12 +32,22 @@ void X6502_Run(int32_t cycles);
 void X6502_RunSteps(int32_t cycles, int32_t (*step)(void), int32_t (*ahead)(void));
 
 extern uint32_t timestamp;
+<<<<<<< HEAD
 extern uint32_t x6502_sound_lag;
 /* The APU's clock: CPU cycles not run overclocked. */
 #define sound_timestamp ((uint32_t)(timestamp - x6502_sound_lag))
 extern uint32_t x6502_sound_ts_state;
 /* timestamp * 48 + X.count; constant while the CPU runs. */
 extern int32_t x6502_count_base;
+=======
+extern uint32_t sound_timestamp;
+=======
+void X6502_Run(int32 cycles);
+
+extern uint32 timestamp;
+extern uint32 sound_timestamp;
+>>>>>>> d5085b8d (Update libretro_core_options.h)
+>>>>>>> 77bb346e (Update libretro_core_options.h)
 extern X6502 X;
 extern uint8_t encryptOpcodes;
 extern uint8_t encryptOpcodesConfig;
@@ -50,6 +61,7 @@ extern uint8_t encryptOpcodesConfig;
 #define Z_FLAG  0x02
 #define C_FLAG  0x01
 
+<<<<<<< HEAD
 /* Gets every instruction's cycles as it is fetched. */
 extern void FP_FASTAPASS(1) (*MapIRQHook)(int a);
 /* For a hook that only counts cycles until an interrupt: ahead returns how
@@ -63,6 +75,9 @@ int X6502_HookIsWatching(void);
 /* ahead, for a counter of scanlines of 341 dots with 'dots' to the next step,
  * the 'steps'th of which interrupts */
 int32_t X6502_ScanlinesAhead(int32_t dots, int32_t steps);
+=======
+extern void (*MapIRQHook)(int a);
+>>>>>>> f2dea7c9 (Update libretro_core_options.h)
 
 #define NTSC_CPU (dendy ? 1773447.467 : 1789772.7272727272727272)
 #define PAL_CPU  1662607.125
@@ -102,10 +117,15 @@ void X6502_LoadState(void);
 void TriggerNMI(void);
 void TriggerNMI2(void);
 
+<<<<<<< HEAD
 uint8_t FASTAPASS(1) X6502_DMR(uint32_t A);
 void FASTAPASS(2) X6502_DMW(uint32_t A, uint8_t V);
+=======
+uint8 X6502_DMR(uint32 A);
+void X6502_DMW(uint32 A, uint8 V);
+>>>>>>> d5085b8d (Update libretro_core_options.h)
 
-void FASTAPASS(1) X6502_IRQBegin(int w);
-void FASTAPASS(1) X6502_IRQEnd(int w);
+void X6502_IRQBegin(int w);
+void X6502_IRQEnd(int w);
 
 #endif
