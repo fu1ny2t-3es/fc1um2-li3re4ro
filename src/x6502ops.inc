@@ -22,6 +22,7 @@
 #define _FCEU_OPS_H
 
 case 0x00:  /* BRK */
+<<<<<<< HEAD:src/ops.h
 <<<<<<< HEAD
 			_PC++;
 			PUSH(_PC>>8);
@@ -59,29 +60,51 @@ case 0x40:  /* RTI */
 			CPU_PC=POP();
 			CPU_PC|=POP()<<8;
 >>>>>>> 135bbe66 (Update libretro.c)
+=======
+			cpu.PC++;
+			PUSH(cpu.PC>>8);
+			PUSH(cpu.PC);
+			PUSH(cpu.P|U_FLAG|B_FLAG);
+			cpu.P     |= I_FLAG;
+			cpu.mooPI |= I_FLAG;
+			cpu.PC     = RdMem(0xFFFE);
+			cpu.PC    |= RdMem(0xFFFF)<<8;
+			break;
+
+case 0x40:  /* RTI */
+			cpu.P     = POP();
+			cpu.mooPI = cpu.P;
+			cpu.PC    = POP();
+			cpu.PC   |= POP() << 8;
+>>>>>>> 159e0748 (Update libretro.c):src/x6502ops.inc
 			break;
 
 case 0x60:  /* RTS */
-			CPU_PC=POP();
-			CPU_PC|=POP()<<8;
-			CPU_PC++;
+			cpu.PC=POP();
+			cpu.PC|=POP()<<8;
+			cpu.PC++;
 			break;
 
 case 0x48: /* PHA */
-			PUSH(CPU_A);
+			PUSH(cpu.A);
 			break;
 case 0x08: /* PHP */
+<<<<<<< HEAD:src/ops.h
 <<<<<<< HEAD
 			PUSH(FULL_P()|U_FLAG|B_FLAG);
 =======
 			PUSH(CPU_P|U_FLAG|B_FLAG);
 >>>>>>> 135bbe66 (Update libretro.c)
+=======
+			PUSH(cpu.P|U_FLAG|B_FLAG);
+>>>>>>> 159e0748 (Update libretro.c):src/x6502ops.inc
 			break;
 case 0x68: /* PLA */
-			CPU_A=POP();
-			X_ZN(CPU_A);
+			cpu.A=POP();
+			X_ZN(cpu.A);
 			break;
 case 0x28: /* PLP */
+<<<<<<< HEAD:src/ops.h
 <<<<<<< HEAD
 			SET_P(POP());
 			POLL_OLD_I;
@@ -91,15 +114,22 @@ case 0x4C:
 			uint32_t from=_PC;
 =======
 			CPU_P=POP();
+=======
+			cpu.P=POP();
+>>>>>>> 159e0748 (Update libretro.c):src/x6502ops.inc
 			break;
 case 0x4C:
 		{
+<<<<<<< HEAD:src/ops.h
 <<<<<<< HEAD
 			uint16_t ptmp=_PC;
 >>>>>>> 135bbe66 (Update libretro.c)
 			uint32_t npc;
 =======
 			uint16 ptmp=CPU_PC;
+=======
+			uint16 ptmp=cpu.PC;
+>>>>>>> 166544d6 (Update libretro.c):src/x6502ops.inc
 			uint32 npc;
 >>>>>>> a8181913 (Update libretro.c)
 
@@ -112,16 +142,20 @@ case 0x4C:
 			npc=RdMem(ptmp);
 			ptmp++;
 			npc|=RdMem(ptmp)<<8;
+<<<<<<< HEAD:src/ops.h
 			CPU_PC=npc;
 >>>>>>> 135bbe66 (Update libretro.c)
+=======
+			cpu.PC=npc;
+>>>>>>> 159e0748 (Update libretro.c):src/x6502ops.inc
 		}
 		break; /* JMP ABSOLUTE */
 case 0x6C:
 			{
 			uint32_t tmp;
 			GetAB(tmp);
-			CPU_PC=RdMem(tmp);
-			CPU_PC|=RdMem( ((tmp+1)&0x00FF) | (tmp&0xFF00))<<8;
+			cpu.PC=RdMem(tmp);
+			cpu.PC|=RdMem( ((tmp+1)&0x00FF) | (tmp&0xFF00))<<8;
 			}
 			break;
 case 0x20: /* JSR */
@@ -136,6 +170,7 @@ case 0x20: /* JSR */
 			_PC|=npc;
 =======
 			uint8 npc;
+<<<<<<< HEAD:src/ops.h
 			npc=RdMem(CPU_PC);
 			CPU_PC++;
 			PUSH(CPU_PC>>8);
@@ -143,85 +178,101 @@ case 0x20: /* JSR */
 			CPU_PC=RdMem(CPU_PC)<<8;
 			CPU_PC|=npc;
 >>>>>>> a8181913 (Update libretro.c)
+=======
+			npc=RdMem(cpu.PC);
+			cpu.PC++;
+			PUSH(cpu.PC>>8);
+			PUSH(cpu.PC);
+			cpu.PC=RdMem(cpu.PC)<<8;
+			cpu.PC|=npc;
+>>>>>>> 166544d6 (Update libretro.c):src/x6502ops.inc
 			}
 			break;
 
 case 0xAA: /* TAX */
-			CPU_X=CPU_A;
-			X_ZN(CPU_A);
+			cpu.X=cpu.A;
+			X_ZN(cpu.A);
 			break;
 
 case 0x8A: /* TXA */
-			CPU_A=CPU_X;
-			X_ZN(CPU_A);
+			cpu.A=cpu.X;
+			X_ZN(cpu.A);
 			break;
 
 case 0xA8: /* TAY */
-			CPU_Y=CPU_A;
-			X_ZN(CPU_A);
+			cpu.Y=cpu.A;
+			X_ZN(cpu.A);
 			break;
 case 0x98: /* TYA */
-			CPU_A=CPU_Y;
-			X_ZN(CPU_A);
+			cpu.A=cpu.Y;
+			X_ZN(cpu.A);
 			break;
 
 case 0xBA: /* TSX */
-			CPU_X=CPU_S;
-			X_ZN(CPU_X);
+			cpu.X=cpu.S;
+			X_ZN(cpu.X);
 			break;
 case 0x9A: /* TXS */
-			CPU_S=CPU_X;
+			cpu.S=cpu.X;
 			break;
 
 case 0xCA: /* DEX */
-			CPU_X--;
-			X_ZN(CPU_X);
+			cpu.X--;
+			X_ZN(cpu.X);
 			break;
 case 0x88: /* DEY */
-			CPU_Y--;
-			X_ZN(CPU_Y);
+			cpu.Y--;
+			X_ZN(cpu.Y);
 			break;
 
 case 0xE8: /* INX */
-			CPU_X++;
-			X_ZN(CPU_X);
+			cpu.X++;
+			X_ZN(cpu.X);
 			break;
 case 0xC8: /* INY */
-			CPU_Y++;
-			X_ZN(CPU_Y);
+			cpu.Y++;
+			X_ZN(cpu.Y);
 			break;
 
 case 0x18: /* CLC */
-			CPU_P &=~C_FLAG;
+			cpu.P &=~C_FLAG;
 			break;
 case 0xD8: /* CLD */
-			CPU_P &=~D_FLAG;
+			cpu.P &=~D_FLAG;
 			break;
 case 0x58: /* CLI */
+<<<<<<< HEAD:src/ops.h
 <<<<<<< HEAD
 			_P&=~I_FLAG;
 			POLL_OLD_I;
 =======
 			CPU_P &=~I_FLAG;
 >>>>>>> 135bbe66 (Update libretro.c)
+=======
+			cpu.P &=~I_FLAG;
+>>>>>>> 159e0748 (Update libretro.c):src/x6502ops.inc
 			break;
 case 0xB8: /* CLV */
-			CPU_P &=~V_FLAG;
+			cpu.P &=~V_FLAG;
 			break;
 
 case 0x38: /* SEC */
-			CPU_P |= C_FLAG;
+			cpu.P |= C_FLAG;
 			break;
 case 0xF8: /* SED */
-			CPU_P |= D_FLAG;
+			cpu.P |= D_FLAG;
 			break;
 case 0x78: /* SEI */
+<<<<<<< HEAD:src/ops.h
 <<<<<<< HEAD
 			_P|=I_FLAG;
 			POLL_OLD_I;
 =======
 			CPU_P |= I_FLAG;
 >>>>>>> 135bbe66 (Update libretro.c)
+=======
+			cpu.P |= I_FLAG;
+>>>>>>> 159e0748 (Update libretro.c):src/x6502ops.inc
 			break;
 
 case 0xEA: /* NOP */
@@ -348,29 +399,30 @@ case 0xF9: LDCPU_ABY(SBC);
 case 0xE1: LD_IX(SBC);
 case 0xF1: LD_IY(SBC);
 
-case 0x85: ST_ZP(CPU_A);
-case 0x95: ST_ZPX(CPU_A);
-case 0x8D: STCPU_AB(CPU_A);
-case 0x9D: STCPU_ABX(CPU_A);
-case 0x99: STCPU_ABY(CPU_A);
-case 0x81: ST_IX(CPU_A);
-case 0x91: ST_IY(CPU_A);
+case 0x85: ST_ZP(cpu.A);
+case 0x95: ST_ZPX(cpu.A);
+case 0x8D: STCPU_AB(cpu.A);
+case 0x9D: STCPU_ABX(cpu.A);
+case 0x99: STCPU_ABY(cpu.A);
+case 0x81: ST_IX(cpu.A);
+case 0x91: ST_IY(cpu.A);
 
-case 0x86: ST_ZP(CPU_X);
-case 0x96: ST_ZPY(CPU_X);
-case 0x8E: STCPU_AB(CPU_X);
+case 0x86: ST_ZP(cpu.X);
+case 0x96: ST_ZPY(cpu.X);
+case 0x8E: STCPU_AB(cpu.X);
 
-case 0x84: ST_ZP(CPU_Y);
-case 0x94: ST_ZPX(CPU_Y);
-case 0x8C: STCPU_AB(CPU_Y);
+case 0x84: ST_ZP(cpu.Y);
+case 0x94: ST_ZPX(cpu.Y);
+case 0x8C: STCPU_AB(cpu.Y);
 
 /* BCC */
-case 0x90: JR(!(CPU_P & C_FLAG)); break;
+case 0x90: JR(!(cpu.P & C_FLAG)); break;
 
 /* BCS */
-case 0xB0: JR(CPU_P & C_FLAG); break;
+case 0xB0: JR(cpu.P & C_FLAG); break;
 
 /* BEQ */
+<<<<<<< HEAD:src/ops.h
 <<<<<<< HEAD
 case 0xF0: JR(Z_SET); break;
 
@@ -384,32 +436,39 @@ case 0x30: JR(N_SET); break;
 case 0x10: JR(!N_SET); break;
 =======
 case 0xF0: JR(CPU_P & Z_FLAG); break;
+=======
+case 0xF0: JR(cpu.P & Z_FLAG); break;
+>>>>>>> 159e0748 (Update libretro.c):src/x6502ops.inc
 
 /* BNE */
-case 0xD0: JR(!(CPU_P & Z_FLAG)); break;
+case 0xD0: JR(!(cpu.P & Z_FLAG)); break;
 
 /* BMI */
-case 0x30: JR(CPU_P & N_FLAG); break;
+case 0x30: JR(cpu.P & N_FLAG); break;
 
 /* BPL */
+<<<<<<< HEAD:src/ops.h
 case 0x10: JR(!(CPU_P & N_FLAG)); break;
 >>>>>>> 135bbe66 (Update libretro.c)
+=======
+case 0x10: JR(!(cpu.P & N_FLAG)); break;
+>>>>>>> 159e0748 (Update libretro.c):src/x6502ops.inc
 
 /* BVC */
-case 0x50: JR(!(CPU_P & V_FLAG)); break;
+case 0x50: JR(!(cpu.P & V_FLAG)); break;
 
 /* BVS */
-case 0x70: JR(CPU_P & V_FLAG); break;
+case 0x70: JR(cpu.P & V_FLAG); break;
 
 /* AAC */
 case 0x2B:
-case 0x0B: LD_IM(AND;CPU_P &= ~C_FLAG; CPU_P |= CPU_A>>7);
+case 0x0B: LD_IM(AND;cpu.P &= ~C_FLAG; cpu.P |= cpu.A>>7);
 
 /* AAX */
-case 0x87: ST_ZP(CPU_A&CPU_X);
-case 0x97: ST_ZPY(CPU_A&CPU_X);
-case 0x8F: STCPU_AB(CPU_A&CPU_X);
-case 0x83: ST_IX(CPU_A&CPU_X);
+case 0x87: ST_ZP(cpu.A&cpu.X);
+case 0x97: ST_ZPY(cpu.A&cpu.X);
+case 0x8F: STCPU_AB(cpu.A&cpu.X);
+case 0x83: ST_IX(cpu.A&cpu.X);
 
 /* ARR - ARGH, MATEY! */
 case 0x6B: {
@@ -418,8 +477,12 @@ case 0x6B: {
 				LD_IM(AND;_P&=~V_FLAG;_P|=(_A^(_A>>1))&0x40;arrtmp=_A>>7;_A>>=1;_A|=(_P&C_FLAG)<<7;_P&=~C_FLAG;_P|=arrtmp;X_ZN(_A));
 =======
 				uint8 arrtmp;
+<<<<<<< HEAD:src/ops.h
 				LD_IM(AND;CPU_P &= ~V_FLAG;CPU_P|=(CPU_A^(CPU_A>>1))&0x40;arrtmp=CPU_A>>7;CPU_A>>=1;CPU_A|=(CPU_P&C_FLAG)<<7;CPU_P&=~C_FLAG;CPU_P|=arrtmp;X_ZN(CPU_A));
 >>>>>>> a8181913 (Update libretro.c)
+=======
+				LD_IM(AND;cpu.P &= ~V_FLAG;cpu.P|=(cpu.A^(cpu.A>>1))&0x40;arrtmp=cpu.A>>7;cpu.A>>=1;cpu.A|=(cpu.P&C_FLAG)<<7;cpu.P&=~C_FLAG;cpu.P|=arrtmp;X_ZN(cpu.A));
+>>>>>>> 166544d6 (Update libretro.c):src/x6502ops.inc
 			}
 /* ASR */
 case 0x4B: LD_IM(AND;LSRA);
@@ -429,8 +492,12 @@ case 0x4B: LD_IM(AND;LSRA);
 case 0xAB: LD_IM(_A|=0xFF;AND;_X=_A);
 =======
 /* ATX(OAL) Is this(OR with $EE) correct? */
+<<<<<<< HEAD:src/ops.h
 case 0xAB: LD_IM(CPU_A|=0xEE;AND;CPU_X=CPU_A);
 >>>>>>> 135bbe66 (Update libretro.c)
+=======
+case 0xAB: LD_IM(cpu.A|=0xEE;AND;cpu.X=cpu.A);
+>>>>>>> 159e0748 (Update libretro.c):src/x6502ops.inc
 
 /* AXS */
 case 0xCB: LD_IM(AXS);
@@ -455,21 +522,21 @@ case 0xF3: RMW_IY(INC;SBC);
 
 /* DOP */
 
-case 0x04: CPU_PC++;break;
-case 0x14: CPU_PC++;break;
-case 0x34: CPU_PC++;break;
-case 0x44: CPU_PC++;break;
-case 0x54: CPU_PC++;break;
-case 0x64: CPU_PC++;break;
-case 0x74: CPU_PC++;break;
-
-case 0x80: CPU_PC++;break;
-case 0x82: CPU_PC++;break;
-case 0x89: CPU_PC++;break;
-case 0xC2: CPU_PC++;break;
-case 0xD4: CPU_PC++;break;
-case 0xE2: CPU_PC++;break;
-case 0xF4: CPU_PC++;break;
+case 0x04:
+case 0x14:
+case 0x34:
+case 0x44:
+case 0x54:
+case 0x64:
+case 0x74:
+case 0x80:
+case 0x82:
+case 0x89:
+case 0xC2:
+case 0xD4:
+case 0xE2:
+case 0xF4:
+cpu.PC++;break;
 
 /* KIL */
 
@@ -485,16 +552,20 @@ case 0x92:
 case 0xB2:
 case 0xD2:
 case 0xF2:ADDCYC(0xFF);
-		CPU_jammed=1;
-		CPU_PC--;
+		cpu.jammed = 1;
+		cpu.PC--;
 		break;
 
 /* LAR */
+<<<<<<< HEAD:src/ops.h
 <<<<<<< HEAD
 case 0xBB: LD_ABY(_S&=x;_A=_X=_S;X_ZN(_X));
 =======
 case 0xBB: RMWCPU_ABY(CPU_S&=x;CPU_A=CPU_X=CPU_S;X_ZN(CPU_X));
 >>>>>>> 135bbe66 (Update libretro.c)
+=======
+case 0xBB: RMWCPU_ABY(cpu.S&=x;cpu.A=cpu.X=cpu.S;X_ZN(cpu.X));
+>>>>>>> 159e0748 (Update libretro.c):src/x6502ops.inc
 
 /* LAX */
 case 0xA7: LD_ZP(LDA;LDX);
@@ -549,10 +620,11 @@ case 0x43: RMW_IX(LSR;EOR);
 case 0x53: RMW_IY(LSR;EOR);
 
 /* AXA - SHA */
-case 0x93: ST_IY(CPU_A&CPU_X&(((A-CPU_Y)>>8)+1));
-case 0x9F: STCPU_ABY(CPU_A&CPU_X&(((A-CPU_Y)>>8)+1));
+case 0x93: ST_IY(cpu.A&cpu.X&(((A-cpu.Y)>>8)+1));
+case 0x9F: STCPU_ABY(cpu.A&cpu.X&(((A-cpu.Y)>>8)+1));
 
 /* SYA */
+<<<<<<< HEAD:src/ops.h
 <<<<<<< HEAD
 case 0x9C: ST_HIGH(_X, _Y);
 
@@ -564,9 +636,15 @@ case 0x9C: STCPU_ABX(CPU_Y&(((A-CPU_X)>>8)+1));
 /* SXA */
 case 0x9E: STCPU_ABY(CPU_X&(((A-CPU_Y)>>8)+1));
 >>>>>>> 135bbe66 (Update libretro.c)
+=======
+case 0x9C: STCPU_ABX(cpu.Y&(((A-cpu.X)>>8)+1));
+
+/* SXA */
+case 0x9E: STCPU_ABY(cpu.X&(((A-cpu.Y)>>8)+1));
+>>>>>>> 159e0748 (Update libretro.c):src/x6502ops.inc
 
 /* XAS */
-case 0x9B: CPU_S=CPU_A&CPU_X;STCPU_ABY(CPU_S& (((A-CPU_Y)>>8)+1) );
+case 0x9B: cpu.S=cpu.A&cpu.X;STCPU_ABY(cpu.S& (((A-cpu.Y)>>8)+1) );
 
 /* TOP */
 case 0x0C: LDCPU_AB(;);
@@ -578,6 +656,6 @@ case 0xDC:
 case 0xFC: LDCPU_ABX(;);
 
 /* XAA - BIG QUESTION MARK HERE */
-case 0x8B: CPU_A|=0xEE; CPU_A&=CPU_X; LD_IM(AND);
+case 0x8B: cpu.A|=0xEE; cpu.A&=cpu.X; LD_IM(AND);
 /* endif */
 #endif
